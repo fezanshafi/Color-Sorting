@@ -1,0 +1,20 @@
+{
+  "appId": "com.colorsort.puzzle",
+  "appName": "Color Sort Master",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchAutoHide": true,
+      "backgroundColor": "#181e2b",
+      "androidSplashResourceName": "splash",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#181e2b"
+    }
+  }
+}
+

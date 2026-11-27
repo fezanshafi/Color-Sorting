@@ -1,0 +1,35 @@
+{
+  "name": "color-sorting-puzzle",
+  "version": "1.0.0",
+  "description": "Satisfying Color Sorting Puzzle Game for Web and Mobile (Android/iOS via Capacitor)",
+  "main": "www/index.html",
+  "scripts": {
+    "start": "npx serve www -p 3000",
+    "cap:sync": "npx cap sync",
+    "cap:open:android": "npx cap open android",
+    "cap:open:ios": "npx cap open ios",
+    "build:apk": "cd android && gradlew.bat assembleDebug"
+  },
+  "keywords": [
+    "water-sort",
+    "color-sort",
+    "puzzle",
+    "game",
+    "capacitor",
+    "mobile"
+  ],
+  "author": "Antigravity Game Studio",
+  "license": "MIT",
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/app": "^6.0.2",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/haptics": "^6.0.2",
+    "@capacitor/splash-screen": "^6.0.3",
+    "@capacitor/status-bar": "^6.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}
+

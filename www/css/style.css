@@ -1,0 +1,3498 @@
+/* ==========================================================================
+   Color Sort Master: Tube Puzzle
+   High-Production Celestial Midnight UI & Golden Vector Accents
+   ========================================================================== */
+
+:root {
+  --bg-midnight: #0a0f1d;
+  --bg-gradient: radial-gradient(circle at 50% 20%, #152238 0%, #0a0f1d 60%, #05070d 100%);
+  --flask-bg: rgba(255, 255, 255, 0.05);
+  --flask-border: rgba(255, 255, 255, 0.2);
+  --flask-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.25), 0 10px 25px rgba(0, 0, 0, 0.5);
+  --glass-blur: blur(14px);
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+
+  /* Golden Yellow Theme for all Primary Buttons & Badges */
+  --gold-primary: #ffd700;
+  --gold-dark: #ff9900;
+  --gold-gradient: linear-gradient(135deg, #ffe033 0%, #ffaa00 50%, #e68500 100%);
+  --gold-glow: rgba(255, 180, 0, 0.55);
+  --gold-btn-text: #2d1400;
+
+  --cyan-glow: #00f2fe;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* Flask Dimensions */
+  --bottle-w: 52px;
+  --bottle-h: 184px;
+  --neck-w: 24px;
+  --neck-h: 36px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+
+  /* Remove all scrollbars completely */
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #05070d;
+  color: var(--text-main);
+  touch-action: manipulation;
+}
+
+/* ==========================================================================
+   1. VIEWPORT: Strict 9:16 Mobile Framing
+   ========================================================================== */
+#app-container {
+  width: 100%;
+  max-width: 430px;
+  height: 100vh;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-gradient);
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Ambient Floating Glowing Particles & Twinkling Celestial Stars */
+.ambient-glow-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.ambient-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(45px);
+  opacity: 0.16;
+  animation: floatOrb 9s infinite alternate ease-in-out;
+}
+
+.ambient-orb.orb-1 {
+  width: 190px;
+  height: 190px;
+  background: #00f2fe;
+  top: 15%;
+  left: -20px;
+}
+
+.ambient-orb.orb-2 {
+  width: 230px;
+  height: 230px;
+  background: #ffaa00;
+  bottom: 20%;
+  right: -30px;
+  animation-duration: 12s;
+}
+
+/* Luminous Crescent Moon (Chand 🌙) with Radiant Ambient Halo (Positioned comfortably below top bar) */
+.celestial-crescent-moon {
+  position: absolute;
+  top: 13.5%;
+  right: 8%;
+  width: 44px;
+  height: 44px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.moon-halo {
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 215, 0, 0.35) 0%, rgba(255, 245, 157, 0.12) 45%, transparent 70%);
+  animation: moonGlowPulse 4s infinite alternate ease-in-out;
+}
+
+.moon-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.85));
+  animation: moonFloat 5s infinite alternate ease-in-out;
+}
+
+/* Twinkling Celestial Stars & Constellations Background for Level Roadmap (Taaray) */
+.celestial-star {
+  position: absolute;
+  color: #ffd700;
+  font-size: 11px;
+  opacity: 0.45;
+  pointer-events: none;
+  animation: starTwinkle 2.8s infinite ease-in-out alternate;
+}
+
+.celestial-star.blue-star {
+  color: #38bdf8;
+  font-size: 10px;
+  opacity: 0.55;
+  animation-duration: 3.4s;
+}
+
+.celestial-star.gold-star {
+  color: #ffd700;
+  font-size: 13px;
+  opacity: 0.7;
+  filter: drop-shadow(0 0 6px rgba(255, 215, 0, 0.8));
+  animation-duration: 2.4s;
+}
+
+.celestial-star.sparkle-cross {
+  font-size: 15px;
+  color: #ffffff;
+  opacity: 0.65;
+  filter: drop-shadow(0 0 4px #ffffff);
+  animation-duration: 2.2s;
+}
+
+/* Screen Transitions */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  transform: scale(0.98);
+  z-index: 5;
+}
+
+.screen.active {
+  opacity: 1;
+  pointer-events: all;
+  transform: scale(1);
+  z-index: 10;
+}
+
+/* ==========================================================================
+   0. INITIAL SPLASH / LOADING SCREEN (Exact Reference Match + Live Liquid Tube)
+   ========================================================================== */
+.loading-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 350;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  background: #0e1629;
+  padding-top: var(--safe-top);
+  padding-bottom: max(26px, var(--safe-bottom));
+  opacity: 1;
+  pointer-events: all;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+  overflow: hidden;
+}
+
+.loading-screen.fade-out {
+  opacity: 0;
+  transform: scale(1.02);
+  pointer-events: none;
+}
+
+.loading-art-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.loading-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.loading-twinkle {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #fde047 50%, transparent 100%);
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+  animation: loadingTwinklePulse 2s infinite ease-in-out;
+}
+.loading-twinkle.t1 { top: 10%; left: 16%; animation-delay: 0s; }
+.loading-twinkle.t2 { top: 16%; right: 15%; width: 6px; height: 6px; animation-delay: 0.6s; }
+.loading-twinkle.t3 { top: 38%; left: 11%; width: 5px; height: 5px; background: radial-gradient(circle, #ffffff 0%, #38bdf8 60%, transparent 100%); animation-delay: 1.1s; }
+.loading-twinkle.t4 { top: 33%; right: 12%; width: 6px; height: 6px; animation-delay: 1.5s; }
+
+@keyframes loadingTwinklePulse {
+  0%, 100% { opacity: 0.25; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1.3); }
+}
+
+.loading-footer-panel {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  padding: 18px 26px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  background: linear-gradient(180deg, rgba(14, 22, 41, 0) 0%, rgba(14, 22, 41, 0.85) 35%, rgba(12, 19, 36, 0.96) 100%);
+}
+
+.loading-title-label {
+  font-size: 1.24rem;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: #f8fafc;
+  text-shadow: 0 2px 12px rgba(56, 189, 248, 0.52), 0 2px 4px rgba(0, 0, 0, 0.85);
+}
+
+.loading-tube-outer {
+  position: relative;
+  width: 100%;
+  max-width: 326px;
+  height: 40px;
+  padding: 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(203, 213, 225, 0.42) 0%, rgba(30, 41, 59, 0.75) 52%, rgba(203, 213, 225, 0.34) 100%);
+  border: 1.6px solid rgba(226, 232, 240, 0.5);
+  box-shadow:
+    0 0 26px rgba(236, 72, 153, 0.42),
+    0 0 24px rgba(0, 242, 254, 0.34),
+    inset 0 2px 5px rgba(255, 255, 255, 0.4),
+    inset 0 -3px 8px rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+}
+
+.loading-tube-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #0b1120 0%, #151e34 60%, #090e1c 100%);
+  overflow: hidden;
+  box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.88);
+}
+
+.loading-tube-fill {
+  position: relative;
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #00f5ff 0%, #38bdf8 34%, #8b5cf6 66%, #ec4899 88%, #f43f8e 100%);
+  box-shadow:
+    0 0 16px rgba(56, 189, 248, 0.8),
+    0 0 24px rgba(236, 72, 153, 0.72),
+    inset 0 2px 4px rgba(255, 255, 255, 0.65),
+    inset 0 -3px 6px rgba(88, 28, 135, 0.45);
+  transition: width 0.08s linear;
+  overflow: hidden;
+}
+
+.loading-tube-bubbles {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 18% 58%, rgba(255, 255, 255, 0.45) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 42% 38%, rgba(255, 255, 255, 0.35) 0 4.5px, transparent 5px),
+    radial-gradient(circle at 68% 64%, rgba(255, 255, 255, 0.4) 0 3.5px, transparent 4px),
+    radial-gradient(circle at 86% 42%, rgba(255, 255, 255, 0.5) 0 2.5px, transparent 3px);
+  animation: loadingBubbleDrift 2.4s infinite linear;
+}
+
+@keyframes loadingBubbleDrift {
+  0% { transform: translateX(-8px); opacity: 0.75; }
+  50% { opacity: 1; }
+  100% { transform: translateX(8px); opacity: 0.75; }
+}
+
+.loading-tube-sparkle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 8px #ffffff, 0 0 12px #fde047;
+}
+.loading-tube-sparkle.s1 { top: 25%; right: 8%; }
+.loading-tube-sparkle.s2 { bottom: 26%; right: 24%; opacity: 0.85; }
+.loading-tube-sparkle.s3 { top: 45%; left: 32%; opacity: 0.75; }
+
+.loading-tube-glass-shine {
+  position: absolute;
+  top: 3px;
+  left: 8px;
+  right: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.08) 100%);
+  pointer-events: none;
+}
+
+.loading-tube-rim-cap {
+  position: absolute;
+  left: -3px;
+  top: -2px;
+  bottom: -2px;
+  width: 11px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(226, 232, 240, 0.75) 0%, rgba(148, 163, 184, 0.35) 50%, rgba(226, 232, 240, 0.65) 100%);
+  border: 1.2px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 10px rgba(0, 242, 254, 0.45);
+  pointer-events: none;
+}
+
+.loading-sub-label {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  letter-spacing: 0.3px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+/* ==========================================================================
+   COIN BADGE & SETTINGS ICON (Borderless, Ultra-Clean Vector Style)
+   ========================================================================== */
+/* ==========================================================================
+   INSET COIN CAPSULE & 3D METALLIC SETTINGS (Exact Pic 3 Reference)
+   Compact Sleek Proportion Matching Level Pill & Giving Proper Breathing Room
+   ========================================================================== */
+.coins-pill-inset {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  background: #1a2334;
+  border-radius: 22px;
+  padding: 2px 18px 2px 2px;
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.8), inset 0 1px 2px rgba(0, 0, 0, 0.95), 0 1px 1px rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.08);
+  gap: 8px;
+  height: 38px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+/* Interactive Coins Pill Capsule with Clean (+) Button */
+.coins-pill-interactive {
+  position: relative;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.2s ease;
+}
+
+.coins-pill-interactive:hover {
+  filter: brightness(1.12);
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.8), 0 0 12px rgba(250, 204, 21, 0.25);
+}
+
+.coins-pill-interactive:active {
+  transform: scale(0.96);
+}
+
+/* Sleek Circular (+) Button on the right of Coins Pill */
+.coin-pill-plus-btn {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #4ade80 0%, #22c55e 50%, #15803d 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 10px rgba(34, 197, 94, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-weight: 900;
+  font-size: 1.25rem;
+  line-height: 1;
+  margin-left: 2px;
+  margin-right: -10px;
+  flex-shrink: 0;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+  animation: plusBtnPulse 2.4s infinite ease-in-out;
+}
+
+@keyframes plusBtnPulse {
+  0%, 100% {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 8px rgba(34, 197, 94, 0.55);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6), 0 0 16px rgba(74, 222, 128, 0.9);
+    transform: scale(1.08);
+  }
+}
+
+.coins-pill-interactive:hover .coin-pill-plus-btn {
+  transform: scale(1.15);
+  filter: brightness(1.2);
+}
+
+.coins-pill-interactive:active .coin-pill-plus-btn {
+  transform: scale(0.92);
+}
+
+
+/* Delicate Luminous Glass-Botanical Side Frame Accents */
+.side-botanical-frames {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.botanical-ornament {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.56;
+  filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.22)) drop-shadow(0 0 12px rgba(0, 242, 254, 0.16));
+  animation: botanicalSway 7s ease-in-out infinite alternate;
+}
+
+.botanical-left-top {
+  left: -10px;
+  top: 13%;
+  width: 54px;
+  height: 150px;
+  transform-origin: left center;
+}
+
+.botanical-left-bottom {
+  left: -10px;
+  bottom: 13%;
+  width: 48px;
+  height: 118px;
+  transform-origin: left center;
+  animation-delay: -2.5s;
+}
+
+.botanical-right-top {
+  right: -10px;
+  top: 15%;
+  width: 54px;
+  height: 150px;
+  transform-origin: right center;
+  animation-delay: -1.4s;
+}
+
+.botanical-right-bottom {
+  right: -10px;
+  bottom: 14%;
+  width: 48px;
+  height: 118px;
+  transform-origin: right center;
+  animation-delay: -4.2s;
+}
+
+@keyframes botanicalSway {
+  0% { transform: translateY(0px) rotate(0deg); }
+  100% { transform: translateY(-4px) rotate(1.6deg); }
+}
+
+/* Glossy 3D Emerald-to-Gold (+) Badge on Coins Pill */
+.coin-plus-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #34d399 0%, #10b981 48%, #f59e0b 100%);
+  border: 1.8px solid #fef08a;
+  box-shadow:
+    0 3px 9px rgba(0, 0, 0, 0.72),
+    0 0 10px rgba(52, 211, 153, 0.65),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.85),
+    inset 0 -2px 3px rgba(6, 78, 59, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 15;
+  overflow: hidden;
+  transition: transform 0.15s ease;
+  animation: coinPlusPulse 2.4s infinite ease-in-out;
+}
+
+.coin-plus-badge::before {
+  content: '';
+  position: absolute;
+  top: 1.5px;
+  left: 3px;
+  right: 3px;
+  height: 44%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 100%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.coin-plus-svg {
+  width: 12px;
+  height: 12px;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.55));
+}
+
+@keyframes coinPlusPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.65), 0 0 8px rgba(52, 211, 153, 0.55), inset 0 1.5px 2px rgba(255, 255, 255, 0.85);
+  }
+  50% {
+    transform: scale(1.1);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.75), 0 0 14px rgba(250, 204, 21, 0.8), inset 0 1.5px 2px rgba(255, 255, 255, 0.92);
+  }
+}
+
+.coin-3d-icon {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  margin-left: -1px;
+}
+
+.coin-svg-3d {
+  width: 38px;
+  height: 38px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.72));
+}
+
+.coin-amount-bold {
+  font-family: inherit;
+  font-size: 1.24rem;
+  font-weight: 900;
+  color: #f6be42;
+  letter-spacing: 0.5px;
+  text-shadow: 0 1.5px 3px rgba(0, 0, 0, 0.85);
+  line-height: 1;
+}
+
+/* Frosted Dark-Navy Glass Settings Button with Subtle Golden Hover/Tap Glow */
+.btn-settings-metallic {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, rgba(30, 41, 59, 0.85) 0%, rgba(11, 18, 34, 0.92) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(255, 215, 0, 0.28);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+  flex-shrink: 0;
+}
+
+.btn-settings-metallic:hover {
+  transform: scale(1.07) rotate(12deg);
+  border-color: rgba(255, 215, 0, 0.68);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6), 0 0 14px rgba(255, 215, 0, 0.42), inset 0 1px 2px rgba(255, 255, 255, 0.35);
+}
+
+.btn-settings-metallic:active {
+  transform: scale(0.92) rotate(20deg);
+  border-color: #ffd700;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.7), 0 0 18px rgba(255, 215, 0, 0.65);
+}
+
+.gear-3d-svg {
+  width: 40px;
+  height: 40px;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.65));
+}
+
+/* ==========================================================================
+   HEADER 1: ROADMAP SCREEN HEADER
+   Golden Title + White Subtitle + Premium 3D Multi-Color Flask Logo
+   ========================================================================== */
+.roadmap-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px 10px;
+  background: rgba(10, 15, 29, 0.75);
+  backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  z-index: 30;
+}
+
+.brand-badge {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+/* User's High-End Custom Game Logo Badge (Matching Image 2 Reference) */
+.brand-game-logo-img {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  object-fit: cover;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+  border: 1.8px solid rgba(255, 255, 255, 0.35);
+  flex-shrink: 0;
+}
+
+/* Premium 3D Multi-Color Rainbow Flask Logo */
+.brand-flask-logo {
+  width: 40px;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1.5px solid rgba(255, 215, 0, 0.4);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 16px rgba(255, 215, 0, 0.35);
+  flex-shrink: 0;
+}
+
+.brand-flask-svg {
+  width: 26px;
+  height: 26px;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.5));
+}
+
+.brand-name-wrap {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* Color Sort Master in Golden Yellow Gradient */
+.brand-title-gold {
+  font-size: 1.05rem;
+  font-weight: 900;
+  white-space: nowrap;
+  background: linear-gradient(135deg, #fff275 0%, #ffd700 45%, #ff9900 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 10px rgba(255, 180, 0, 0.35));
+  line-height: 1.15;
+  letter-spacing: -0.2px;
+}
+
+/* TUBE PUZZLE in Pure White */
+.brand-sub-white {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  opacity: 0.95;
+}
+
+/* ==========================================================================
+   HEADER 2: IN-GAME TOP BAR
+   Top Left: ONLY Coins!
+   Top Right: Settings gear!
+   ========================================================================== */
+.game-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px 6px;
+  position: relative;
+  min-height: 48px;
+  z-index: 30;
+}
+
+.game-sub-pill-level {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  border-radius: 18px;
+  padding: 0 16px;
+  height: 36px;
+  box-sizing: border-box;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: #ffffff;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.game-sub-pill-level .dot {
+  width: 8px;
+  height: 8px;
+  background: #ffd700;
+  border-radius: 50%;
+  box-shadow: 0 0 8px #ffd700;
+}
+
+/* ==========================================================================
+   LEVEL SELECTION MAP: GLOWING LIGHT BEAM CONNECTING ALL 25 LEVELS
+   ========================================================================== */
+#screen-levels {
+  background: transparent;
+}
+
+.road-scroll-viewport {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  padding: 24px 16px 120px;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Road Nodes Container */
+.road-nodes-layer {
+  position: relative;
+  z-index: 8;
+  display: flex;
+  flex-direction: column-reverse; /* Level 1 at bottom, 25 at top */
+  gap: 48px;
+  width: 100%;
+}
+
+/* SVG Winding Light Beam Canvas spanning entire scroll content */
+.road-svg-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  overflow: visible;
+}
+
+/* Radiant Outer Glow of the Light Ribbon */
+.road-light-glow {
+  fill: none;
+  stroke: rgba(255, 215, 0, 0.35);
+  stroke-width: 16;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: blur(5px);
+}
+
+/* Solid Golden Neon Core Light Beam */
+.road-light-core {
+  fill: none;
+  stroke: url(#golden-road-grad);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.85));
+}
+
+/* Inner Sparkling Center Light Track */
+.road-light-spark {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.5;
+  stroke-dasharray: 6 8;
+  stroke-linecap: round;
+  opacity: 0.95;
+  animation: dashTravel 1.4s linear infinite;
+}
+
+.road-step-row {
+  display: flex;
+  align-items: center;
+  position: relative;
+  width: 100%;
+}
+
+.road-step-row.pos-left { justify-content: flex-start; padding-left: 20%; }
+.road-step-row.pos-right { justify-content: flex-end; padding-right: 20%; }
+
+/* Level Nodes: Frosted Glass Discs with Glowing Borders */
+.level-node-btn {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: rgba(21, 34, 56, 0.85);
+  border: 2.5px solid rgba(255, 215, 0, 0.65);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 0 18px rgba(255, 215, 0, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 10;
+}
+
+.level-node-btn:active {
+  transform: scale(0.92);
+}
+
+/* Current Active Level: Golden Pulsing Radar Glow & Distinct 3D Bobbing Arrow */
+.level-node-btn.current {
+  background: var(--gold-gradient);
+  border-color: #ffffff;
+  box-shadow: 0 0 28px rgba(255, 215, 0, 0.85), inset 0 2px 4px rgba(255, 255, 255, 0.6);
+  animation: radarRingGold 1.8s infinite ease-out;
+}
+
+.level-node-btn.current .node-num {
+  color: var(--gold-btn-text);
+  text-shadow: none;
+}
+
+/* Completed Level Node: Numbering in Shiny Golden Yellow */
+.level-node-btn.completed {
+  border-color: rgba(255, 215, 0, 0.75);
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.4), inset 0 2px 4px rgba(255, 255, 255, 0.35);
+}
+
+.level-node-btn.completed .node-num,
+.node-num.num-completed {
+  color: #ffd700 !important;
+  text-shadow: 0 0 10px rgba(255, 215, 0, 0.75);
+  font-weight: 900;
+}
+
+/* 3D Glowing Neon Arrow Indicator for Current Level */
+.node-active-arrow {
+  position: absolute;
+  top: -28px;
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 0 8px #ffd700);
+  animation: bobArrow 1.1s infinite alternate ease-in-out;
+  pointer-events: none;
+}
+
+/* Locked Node: Level number in center of circle, cute small lock badge on top */
+.level-node-btn.locked {
+  background: rgba(13, 20, 36, 0.88);
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 2px 5px rgba(0, 0, 0, 0.6);
+  cursor: default;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.node-small-lock-badge {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 22px;
+  background: rgba(15, 23, 42, 0.95);
+  border: 1.5px solid #ffd700;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  z-index: 12;
+}
+
+.level-node-btn.locked .node-num,
+.node-num.num-locked {
+  color: #94a3b8;
+  opacity: 0.85;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.node-num {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.node-stars-row {
+  position: absolute;
+  bottom: -20px;
+  display: flex;
+  gap: 3px;
+  font-size: 0.92rem;
+  color: #ffd700;
+  filter: drop-shadow(0 2px 5px rgba(255, 215, 0, 0.85));
+}
+
+/* Floating Golden Yellow 'Play Current Level' Button */
+.levels-floating-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 16px 20px 24px;
+  background: linear-gradient(180deg, rgba(10, 15, 29, 0) 0%, rgba(10, 15, 29, 0.95) 45%, #0a0f1d 100%);
+  display: flex;
+  justify-content: center;
+  z-index: 25;
+}
+
+.btn-floating-play-gold {
+  width: 100%;
+  max-width: 320px;
+  padding: 16px 24px;
+  background: var(--gold-gradient);
+  border: 2px solid #ffffff;
+  border-radius: 24px;
+  color: var(--gold-btn-text);
+  font-size: 1.15rem;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  box-shadow: 0 8px 30px var(--gold-glow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  animation: playPulseGold 2s infinite alternate ease-in-out;
+  transition: transform 0.15s ease;
+}
+
+.btn-floating-play-gold:active {
+  transform: scale(0.96);
+}
+
+/* ==========================================================================
+   GAMEPLAY SCREEN: LAB FLASKS & EXACT POURING STREAM
+   ========================================================================== */
+#screen-game {
+  background: transparent;
+}
+
+.game-arena {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 10px 14px;
+  overflow: visible;
+}
+
+:root {
+  --tube-w: 48px;
+  --tube-h: 190px;
+  --tube-giant-h: 315px;
+}
+
+.bottles-grid {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  align-content: center;
+  gap: var(--grid-row-gap, 26px);
+  width: 100%;
+  max-width: 440px;
+  position: relative;
+}
+
+.bottles-grid.three-rows {
+  --tube-w: 42px;
+  --tube-h: 146px;
+  gap: var(--grid-row-gap, 21px);
+}
+
+.bottles-grid.three-rows .bottles-row {
+  gap: var(--grid-col-gap, 18px);
+}
+
+.bottles-grid.four-rows {
+  --tube-w: 38px;
+  --tube-h: 118px;
+  gap: var(--grid-row-gap, 16px);
+}
+
+.bottles-grid.four-rows .bottles-row {
+  gap: var(--grid-col-gap, 15px);
+}
+
+@media (max-height: 740px) {
+  .bottles-grid.three-rows {
+    --tube-w: 40px;
+    --tube-h: 132px;
+    gap: calc(var(--grid-row-gap, 21px) * 0.82);
+  }
+  .bottles-grid.four-rows {
+    --tube-w: 36px;
+    --tube-h: 106px;
+    gap: calc(var(--grid-row-gap, 16px) * 0.82);
+  }
+}
+
+.bottles-grid.giant-grid {
+  gap: 0;
+  justify-content: center;
+}
+
+.bottles-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--grid-col-gap, 20px);
+  width: 100%;
+}
+
+.bottles-row.has-giant {
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   STRAIGHT LABORATORY TEST TUBE DESIGN (Consistent across all levels)
+   ========================================================================== */
+.glass-milk-bottle {
+  width: var(--tube-w);
+  height: var(--tube-h);
+  flex-shrink: 0;
+  position: relative;
+  cursor: pointer;
+  transform-origin: 50% 8px;
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
+  will-change: transform;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.glass-milk-bottle.selected {
+  transform: translateY(-28px);
+  filter: drop-shadow(0 0 16px rgba(0, 242, 254, 0.85));
+  z-index: 35;
+}
+
+/* Entire Tube Mouth Rim Glows Electric Cyan when Selected */
+.glass-milk-bottle.selected .tube-glass-rim {
+  border-color: #00f2fe;
+  background: linear-gradient(180deg, rgba(0, 242, 254, 0.5) 0%, rgba(0, 242, 254, 0.18) 100%);
+  box-shadow: 
+    0 0 16px rgba(0, 242, 254, 0.75), 
+    0 0 8px rgba(0, 242, 254, 0.9),
+    inset 0 1px 3px rgba(255, 255, 255, 0.9),
+    inset 0 0 6px rgba(0, 242, 254, 0.6);
+}
+
+/* Entire Tube Body Section Glows Electric Cyan when Selected */
+.glass-milk-bottle.selected .bottle-body-section {
+  border-color: #00f2fe;
+  box-shadow: 
+    inset 0 0 14px rgba(0, 242, 254, 0.45), 
+    0 0 20px rgba(0, 242, 254, 0.65),
+    0 0 35px rgba(0, 242, 254, 0.35);
+}
+
+.glass-milk-bottle.shake {
+  animation: shakeBottle 0.38s ease-in-out;
+}
+
+/* 1. Open Tube 3D Glass Toroidal Rim Lip (Matching Image 1) */
+.tube-glass-rim {
+  width: calc(var(--tube-w) + 10px);
+  height: 10px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.12) 100%);
+  border: 1.8px solid rgba(255, 255, 255, 0.55);
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+  z-index: 15;
+  margin-bottom: -3px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tube-glass-rim::after {
+  content: '';
+  width: calc(100% - 10px);
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(10, 15, 28, 0.7);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+
+/* 2. Straight Laboratory Glass Cylinder Body (Uniform width from rim to rounded base) */
+.bottle-body-section {
+  width: var(--tube-w);
+  height: calc(var(--tube-h) - 10px);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 18%, rgba(255, 255, 255, 0.02) 78%, rgba(255, 255, 255, 0.16) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.36);
+  border-top: none;
+  border-radius: 0 0 calc(var(--tube-w) / 2) calc(var(--tube-w) / 2);
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.1), inset 0 -2px 6px rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.52);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column-reverse;
+  box-sizing: border-box;
+}
+
+/* Vertical Specular Glass Reflection Streak down Left Wall */
+.tube-glass-specular {
+  position: absolute;
+  top: 4px;
+  left: 3.5px;
+  width: 3.5px;
+  bottom: calc(var(--tube-w) / 2 + 2px);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.28) 75%, transparent 100%);
+  border-radius: 3px;
+  z-index: 12;
+  pointer-events: none;
+}
+
+/* Liquid Layer Puck Segment */
+
+/* First liquid layer fills the rounded U-tube bottom (Exact Pic 1 Reference) */
+.liquid-layer:first-child {
+  border-radius: 0 0 23px 23px;
+}
+
+.liquid-layer {
+  width: 100%;
+  height: 23.5%;
+  position: relative;
+  box-shadow: 
+    inset 0 2px 4px rgba(255, 255, 255, 0.42), 
+    inset 0 -1.5px 3px rgba(0, 0, 0, 0.14),
+    0 0 12px rgba(0, 0, 0, 0.12);
+  transition: height 0.24s cubic-bezier(0.25, 1, 0.5, 1);
+  overflow: visible;
+  z-index: 5;
+}
+
+/* Giant Bottle Specific Scale (Holding 12 units: 3X Capacity ≈ 8.15% each) */
+.glass-milk-bottle.giant-bottle {
+  height: var(--tube-giant-h);
+}
+
+.glass-milk-bottle.giant-bottle .bottle-body-section {
+  height: calc(var(--tube-giant-h) - 10px);
+}
+
+.glass-milk-bottle.giant-bottle .liquid-layer {
+  height: 8.15%;
+}
+
+.glass-milk-bottle.giant-bottle .tube-glass-specular {
+  bottom: calc(var(--tube-w) / 2 + 2px);
+}
+
+.glass-milk-bottle.giant-bottle .tube-glass-rim {
+  border-color: rgba(255, 215, 0, 0.75);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.8), 0 0 10px rgba(255, 215, 0, 0.35);
+}
+
+/* Interior Real-Time Tilted Fluid Canvas inside Source Tube */
+.source-fluid-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 6;
+}
+
+/* Unified High-DPI Arena Pour Stream & Crown Splash Canvas */
+.pour-fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 75;
+}
+
+/* Glowing Fluid Spout Crest at the Pouring Rim Lip */
+.tube-pour-spout-crest {
+  position: absolute;
+  width: 14px;
+  height: 12px;
+  border-radius: 50% 50% 40% 40%;
+  pointer-events: none;
+  z-index: 25;
+  filter: drop-shadow(0 0 6px currentColor);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.tube-pour-spout-crest.pouring-right {
+  right: -3px;
+  top: -2px;
+}
+.tube-pour-spout-crest.pouring-left {
+  left: -3px;
+  top: -2px;
+}
+
+/* 3D Cylindrical lighting sheen across every liquid layer (Matching Reference Pic) */
+.liquid-layer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 255, 255, 0.16) 16%,
+    rgba(255, 255, 255, 0.04) 40%,
+    transparent 68%,
+    rgba(0, 0, 0, 0.1) 88%,
+    rgba(0, 0, 0, 0.22) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+  border-radius: inherit;
+}
+
+/* Subtle suspended liquid micro-bubbles inside upright cylinders */
+.liquid-layer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 26% 32%, rgba(255, 255, 255, 0.55) 0.9px, transparent 1.6px),
+    radial-gradient(circle at 68% 58%, rgba(255, 255, 255, 0.45) 1.2px, transparent 2px),
+    radial-gradient(circle at 44% 76%, rgba(255, 255, 255, 0.4) 0.8px, transparent 1.5px);
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0.72;
+  border-radius: inherit;
+}
+
+/* 3D Curved Elliptical Liquid Disk Cap on topmost liquid segment */
+.liquid-surface-meniscus {
+  position: absolute;
+  top: -4.5px;
+  left: 0;
+  right: 0;
+  height: 9px;
+  border-radius: 50%;
+  opacity: 0.99;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 
+    0 1px 3px rgba(0, 0, 0, 0.12), 
+    inset 0 1.5px 2.5px rgba(255, 255, 255, 0.85);
+  z-index: 6;
+}
+
+/* 3. Completed State: Metallic Golden Collar + Color-Matching Cork Plug Assembly (Matching Logo & Image 1) */
+.tube-cap-assembly {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 25;
+  margin-bottom: -4px;
+}
+
+.tube-cap-assembly.anim-drop {
+  animation: corkSpringDrop 0.52s cubic-bezier(0.175, 0.885, 0.32, 1.3) forwards;
+}
+
+/* Color-Matching Textured Cork Stopper (Matching Logo & Reference Image 1) */
+.tube-cork-stopper {
+  width: calc(var(--tube-w) - 6px);
+  height: 20px;
+  border-radius: 10px 10px 3px 3px;
+  position: relative;
+  z-index: 26;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  background-size: cover;
+  overflow: hidden;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5), inset 0 2px 3px rgba(255, 255, 255, 0.75);
+}
+
+/* Top Bevel Specular Shine + Pores on Cork */
+.tube-cork-stopper::before {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 3px;
+  right: 3px;
+  height: 6px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.08) 100%);
+  pointer-events: none;
+}
+
+.tube-cork-stopper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: 
+    radial-gradient(circle at 25% 35%, rgba(0, 0, 0, 0.3) 1px, transparent 1.5px),
+    radial-gradient(circle at 75% 45%, rgba(0, 0, 0, 0.35) 1.5px, transparent 2px),
+    radial-gradient(circle at 50% 75%, rgba(0, 0, 0, 0.25) 1px, transparent 1.5px);
+  pointer-events: none;
+}
+
+/* Metallic Golden Collar Ring (Matching Logo & Image 1) */
+.tube-gold-collar {
+  width: calc(var(--tube-w) + 14px);
+  height: 12px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #fff59d 0%, #f59e0b 45%, #b45309 85%, #78350f 100%);
+  border: 1.5px solid #ffe082;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6), inset 0 1.5px 2px rgba(255, 255, 255, 0.9);
+  margin-top: -4px;
+  z-index: 25;
+}
+
+/* 4. Subtle Rising Sparkle / Star Particles Floating Upward from Completed Tube Rim */
+.tube-sparkles-aura {
+  position: absolute;
+  top: -24px;
+  left: -14px;
+  right: -14px;
+  height: 62px;
+  pointer-events: none;
+  z-index: 30;
+  overflow: visible;
+}
+
+.rising-sparkle {
+  position: absolute;
+  bottom: 4px;
+  width: 11px;
+  height: 11px;
+  color: #fde047;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px rgba(253, 224, 71, 0.92));
+  animation: risingSparkleFloat 1.95s infinite ease-out;
+  will-change: transform, opacity;
+}
+
+.rising-sparkle svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.rising-sparkle.sparkle-1  { left: 6%;  width: 11px; height: 11px; color: #fde047; animation-delay: 0s;     animation-duration: 1.85s; }
+.rising-sparkle.sparkle-2  { left: 48%; width: 14px; height: 14px; color: #ffffff; animation-delay: 0.16s; animation-duration: 2.0s; }
+.rising-sparkle.sparkle-3  { left: 86%; width: 11px; height: 11px; color: #67e8f9; animation-delay: 0.34s; animation-duration: 1.8s; }
+.rising-sparkle.sparkle-4  { left: 22%; width: 10px; height: 10px; color: #fef08a; animation-delay: 0.50s; animation-duration: 2.05s; }
+.rising-sparkle.sparkle-5  { left: 68%; width: 13px; height: 13px; color: #fde047; animation-delay: 0.68s; animation-duration: 1.9s; }
+.rising-sparkle.sparkle-6  { left: 36%; width: 9px;  height: 9px;  color: #a5f3fc; animation-delay: 0.84s; animation-duration: 1.75s; }
+.rising-sparkle.sparkle-7  { left: 78%; width: 10px; height: 10px; color: #ffffff; animation-delay: 1.00s; animation-duration: 1.92s; }
+.rising-sparkle.sparkle-8  { left: 14%; width: 12px; height: 12px; color: #67e8f9; animation-delay: 1.18s; animation-duration: 1.98s; }
+.rising-sparkle.sparkle-9  { left: 56%; width: 11px; height: 11px; color: #fde047; animation-delay: 1.32s; animation-duration: 1.82s; }
+.rising-sparkle.sparkle-10 { left: 30%; width: 12px; height: 12px; color: #ffffff; animation-delay: 1.48s; animation-duration: 1.95s; }
+.rising-sparkle.sparkle-11 { left: 62%; width: 9px;  height: 9px;  color: #67e8f9; animation-delay: 1.62s; animation-duration: 1.72s; }
+.rising-sparkle.sparkle-12 { left: 92%; width: 10px; height: 10px; color: #fef08a; animation-delay: 1.76s; animation-duration: 1.88s; }
+
+.tube-sparkles-aura.anim-burst .rising-sparkle {
+  animation-duration: 1.65s;
+}
+
+.glass-milk-bottle.just-completed {
+  animation: bottleCompleteBounce 0.5s ease-out;
+}
+
+@keyframes corkSpringDrop {
+  0% { transform: translateY(-48px) scale(0.65, 1.25); opacity: 0; }
+  55% { transform: translateY(4px) scale(1.15, 0.88); opacity: 1; }
+  80% { transform: translateY(-3px) scale(0.96, 1.04); }
+  100% { transform: translateY(0) scale(1, 1); opacity: 1; }
+}
+
+@keyframes risingSparkleFloat {
+  0% {
+    transform: translate3d(0, 6px, 0) scale(0.45) rotate(0deg);
+    opacity: 0;
+  }
+  18% {
+    transform: translate3d(2px, -7px, 0) scale(1.12) rotate(20deg);
+    opacity: 1;
+  }
+  65% {
+    transform: translate3d(-3px, -34px, 0) scale(0.95) rotate(55deg);
+    opacity: 0.84;
+  }
+  100% {
+    transform: translate3d(2px, -56px, 0) scale(0.35) rotate(90deg);
+    opacity: 0;
+  }
+}
+
+@keyframes bottleCompleteBounce {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.06, 0.95); filter: brightness(1.18); }
+  65% { transform: scale(0.98, 1.02); }
+  100% { transform: scale(1); }
+}
+
+/* Ambient Magical Falling Canvas (Matching Image 3) */
+.ambient-magical-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ==========================================================================
+   AUTHENTIC FLUID WATERFALL POUR & SPLASH (Exact Pic 1 Reference)
+   ========================================================================== */
+.pour-waterfall-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 75;
+  overflow: visible;
+  opacity: 0;
+  transition: opacity 0.08s ease;
+}
+
+/* Smooth continuous flowing liquid waterfall - pure rich color stream */
+#waterfall-outer-path {
+  filter: drop-shadow(0 0 8px currentColor);
+}
+
+#waterfall-inner-stream {
+  opacity: 1;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+
+/* Realistic Tilted Fluid Container inside Source Tube (Exact Pic 2 Reference) */
+.source-tilted-fluid-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 8;
+  overflow: visible;
+}
+
+.tilted-fluid-meniscus {
+  filter: drop-shadow(0 0 4px currentColor);
+}
+
+.source-pour-lip-cascade {
+  filter: drop-shadow(0 0 6px currentColor);
+}
+
+@keyframes waterfallFlowRush {
+  0% { stroke-dashoffset: 28; }
+  100% { stroke-dashoffset: 0; }
+}
+
+#vertical-pour-stream {
+  position: absolute;
+  width: 12px;
+  pointer-events: none;
+  z-index: 70;
+  border-radius: 6px;
+  opacity: 0;
+  transition: opacity 0.08s ease;
+  box-shadow: 0 0 16px currentColor, 0 0 6px #ffffff;
+  overflow: hidden;
+}
+
+#vertical-pour-stream::before {
+  content: '';
+  position: absolute;
+  inset: 0 3px;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 4px;
+  filter: blur(0.5px);
+}
+
+#vertical-pour-stream::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0.9;
+}
+
+@keyframes liquidStreamFlow {
+  0% { transform: translateY(-12px); }
+  100% { transform: translateY(0px); }
+}
+
+/* Subtle Fluid Splash & Surface Ripple on Impact */
+.pour-stream-splash {
+  position: absolute;
+  width: 48px;
+  height: 24px;
+  pointer-events: none;
+  z-index: 75;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity 0.12s ease;
+}
+
+.pour-stream-splash.active {
+  opacity: 1;
+}
+
+/* Concentric expanding surface ripple on impact */
+.splash-ripple {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 6px currentColor;
+  animation: liquidSurfaceRipple 0.44s infinite ease-out;
+  pointer-events: none;
+}
+
+@keyframes liquidSurfaceRipple {
+  0% {
+    width: 12px;
+    height: 4px;
+    opacity: 0.85;
+    transform: translateX(-50%) scale(0.85);
+  }
+  60% {
+    opacity: 0.5;
+  }
+  100% {
+    width: 38px;
+    height: 12px;
+    opacity: 0;
+    transform: translateX(-50%) scale(1.15);
+  }
+}
+
+/* Soft breathing fluid foam crest at impact center */
+.splash-foam {
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #ffffff 35%, currentColor 75%, transparent 100%);
+  box-shadow: 0 0 8px currentColor, inset 0 1px 2px #ffffff;
+  animation: splashFoamBreathe 0.22s infinite alternate ease-in-out;
+}
+
+@keyframes splashFoamBreathe {
+  0% { transform: translateX(-50%) scale(0.9); opacity: 0.85; }
+  100% { transform: translateX(-50%) scale(1.12); opacity: 1; }
+}
+
+/* Gentle upward droplet jumps */
+.splash-drop {
+  position: absolute;
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 5px currentColor;
+}
+
+.splash-drop.drop-1 {
+  left: 10px;
+  bottom: 4px;
+  animation: splashDropJump1 0.32s infinite ease-out;
+}
+
+.splash-drop.drop-2 {
+  right: 10px;
+  bottom: 4px;
+  animation: splashDropJump2 0.36s infinite ease-out 0.08s;
+}
+
+.splash-drop.drop-3 {
+  left: 22px;
+  bottom: 6px;
+  animation: splashDropJump3 0.28s infinite ease-out 0.04s;
+}
+
+@keyframes splashDropJump1 {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(-7px, -14px) scale(0.3); opacity: 0; }
+}
+
+@keyframes splashDropJump2 {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(7px, -16px) scale(0.3); opacity: 0; }
+}
+
+@keyframes splashDropJump3 {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(0px, -18px) scale(0.3); opacity: 0; }
+}
+
+/* Subtle meniscus surface wave while receiving liquid */
+@keyframes surfaceMeniscusRipple {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.18) translateY(-0.5px); }
+}
+
+.liquid-surface-meniscus.rippling {
+  animation: surfaceMeniscusRipple 0.22s infinite ease-in-out;
+}
+  100% { transform: translate(0, -22px) scale(0.3); opacity: 0; }
+}
+
+@keyframes splashDropJump4 {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(-6px, -15px) scale(0.4); opacity: 0; }
+}
+
+@keyframes splashDropJump5 {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(6px, -16px) scale(0.4); opacity: 0; }
+}
+
+/* ==========================================================================
+   GAMEPLAY BOTTOM BAR: 3D TACTILE GLASS PODS (Matching Image 1 Reference)
+   ========================================================================== */
+.game-bottom-bar-3col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px 22px;
+  gap: 14px;
+  background: rgba(10, 15, 29, 0.88);
+  backdrop-filter: var(--glass-blur);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  z-index: 20;
+}
+
+.game-act-btn-pod {
+  position: relative;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: linear-gradient(180deg, #28374d 0%, #1a2536 55%, #121a27 100%);
+  border: 1.8px solid rgba(255, 255, 255, 0.18);
+  border-radius: 26px;
+  padding: 12px 8px 10px;
+  min-width: 96px;
+  max-width: 114px;
+  height: 104px;
+  flex: 1;
+  cursor: pointer;
+  box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.45), inset 0 0 14px rgba(255, 255, 255, 0.06), inset 0 -4px 8px rgba(0, 0, 0, 0.8), 0 8px 24px rgba(0, 0, 0, 0.65);
+  transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+  box-sizing: border-box;
+}
+
+/* Crescent Top Dome Gloss Reflection (Matching Image 1) */
+.game-act-btn-pod::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 8px;
+  right: 8px;
+  height: 42%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.04) 90%, transparent 100%);
+  border-radius: 18px 18px 45px 45px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.game-act-btn-pod:hover {
+  background: linear-gradient(180deg, #32445e 0%, #202e43 55%, #162030 100%);
+  box-shadow: inset 0 1.5px 3px rgba(255, 255, 255, 0.6), inset 0 0 16px rgba(255, 255, 255, 0.1), 0 10px 28px rgba(0, 0, 0, 0.72);
+}
+
+.game-act-btn-pod:active {
+  transform: scale(0.93);
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.85), 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.game-act-btn-pod:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+  filter: grayscale(0.85);
+}
+
+.act-3d-icon-wrap {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.act-icon-svg {
+  width: 42px;
+  height: 42px;
+  overflow: visible;
+}
+
+.act-label {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 0.3px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+  z-index: 2;
+  margin-top: 2px;
+  line-height: 1.1;
+}
+
+/* 3D Golden Pill Cost Badges (Matching Image 1 Reference) */
+.pod-cost-badge {
+  position: absolute;
+  top: -10px;
+  right: 2px;
+  background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 50%, #d97706 100%);
+  color: #451a03;
+  font-weight: 900;
+  font-size: 0.88rem;
+  padding: 3px 10px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+  letter-spacing: 0.2px;
+  z-index: 10;
+}
+
+.pod-cost-badge .coin-dollar-sym {
+  font-family: inherit;
+  font-weight: 900;
+  color: #451a03;
+  font-size: 0.88rem;
+}
+
+.pod-cost-badge .cost-num {
+  font-family: inherit;
+  font-weight: 900;
+  color: #451a03;
+  font-size: 0.88rem;
+}
+
+/* ==========================================================================
+   SETTINGS MODAL & IN-GAME MENU (Exact Matching Uploaded Images 1 & 2)
+   Double Golden Glow Border, 3D Puffy Title, Neon Cyan Glass Switches,
+   Porous Player Name Edit, and Golden-Yellow Gel Pill Buttons
+   ========================================================================== */
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 7, 13, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 120;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  padding: 20px;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal-card-midnight {
+  background: rgba(15, 23, 42, 0.95);
+  border: 1.5px solid rgba(255, 215, 0, 0.35);
+  border-radius: 28px;
+  padding: 26px 22px;
+  width: 100%;
+  max-width: 340px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+  transform: translateY(20px) scale(0.95);
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.modal-overlay.active .modal-card-midnight {
+  transform: translateY(0) scale(1);
+}
+
+/* Cohesive Dark-Navy Glassmorphism Card with Luminous Golden Hairline Border */
+.double-gold-card {
+  position: relative;
+  background: linear-gradient(165deg, rgba(16, 26, 48, 0.96) 0%, rgba(8, 13, 26, 0.98) 100%) !important;
+  border: 1.5px solid rgba(255, 215, 0, 0.65) !important;
+  border-radius: 32px !important;
+  box-shadow:
+    0 0 32px rgba(255, 215, 0, 0.24),
+    0 24px 64px rgba(0, 0, 0, 0.9),
+    inset 0 1px 1px rgba(255, 255, 255, 0.18) !important;
+  padding: 24px 20px 22px !important;
+  max-width: 336px !important;
+  box-sizing: border-box;
+}
+
+.double-gold-card::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(255, 215, 0, 0.35);
+  border-radius: 27px;
+  pointer-events: none;
+  box-shadow: inset 0 0 12px rgba(255, 215, 0, 0.08);
+}
+
+.ingame-modal-card {
+  transform: translateY(-28px) scale(0.94) !important;
+}
+
+.modal-overlay.active .ingame-modal-card {
+  transform: translateY(0) scale(1) !important;
+}
+
+.settings-header-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin: 0 auto 16px;
+}
+
+.settings-title-gear-svg {
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 2px 6px rgba(255, 215, 0, 0.55));
+}
+
+/* 3D Puffy Golden Title */
+.modal-gold-title {
+  font-size: 1.88rem;
+  font-weight: 900;
+  color: #ffd700;
+  text-align: center;
+  text-shadow: 0 2px 0 #b45309, 0 3px 0 #78350f, 0 5px 14px rgba(255, 215, 0, 0.65);
+  margin: 0;
+  letter-spacing: 0.4px;
+}
+
+.settings-header-badge .modal-gold-title {
+  margin: 0;
+}
+
+#modal-legal .modal-gold-title {
+  margin: 2px 0 12px;
+}
+
+/* 3D Puffy Golden Title with Gear */
+.game-menu-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 1.88rem;
+  font-weight: 900;
+  color: #ffd700;
+  text-shadow: 0 2px 0 #b45309, 0 3px 0 #78350f, 0 5px 14px rgba(255, 215, 0, 0.7);
+  margin: 2px 0 16px;
+  letter-spacing: 0.5px;
+}
+
+.menu-gear-3d {
+  font-size: 1.6rem;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+}
+
+.settings-list-group {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-bottom: 14px;
+}
+
+/* Frosted Dark-Glass Setting Row */
+.setting-row-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(13, 22, 40, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 20px;
+  padding: 10px 14px;
+  min-height: 54px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.25);
+  box-sizing: border-box;
+}
+
+.setting-label-icon-group {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.setting-icon-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.16), 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.setting-icon-cyan {
+  color: #38bdf8;
+  border-color: rgba(56, 189, 248, 0.35);
+  background: radial-gradient(circle at 30% 25%, rgba(56, 189, 248, 0.22), rgba(15, 23, 42, 0.7));
+}
+
+.setting-icon-gold {
+  color: #fde047;
+  border-color: rgba(250, 204, 21, 0.35);
+  background: radial-gradient(circle at 30% 25%, rgba(250, 204, 21, 0.22), rgba(15, 23, 42, 0.7));
+}
+
+.setting-row-svg {
+  width: 19px;
+  height: 19px;
+}
+
+.setting-text-white {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #f8fafc;
+  letter-spacing: 0.2px;
+}
+
+/* Sleek Recessed Dark-Glass Player Name Field + Edit Pencil */
+.player-name-edit-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(6, 10, 20, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  padding: 4px 8px 4px 10px;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.player-name-edit-group:focus-within {
+  border-color: #ffd700;
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7), 0 0 0 2px rgba(255, 215, 0, 0.28), 0 0 12px rgba(255, 215, 0, 0.35);
+}
+
+.player-name-clean-input {
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 1.08rem;
+  letter-spacing: 0.4px;
+  color: #fde047;
+  text-align: right;
+  width: 96px;
+  outline: none;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  padding: 2px 4px;
+}
+
+.player-name-clean-input[readonly] {
+  cursor: default;
+  pointer-events: none;
+  user-select: none;
+}
+
+.player-name-clean-input.editing {
+  pointer-events: all;
+  cursor: text;
+  color: #fffef0;
+}
+
+.btn-name-edit-pencil {
+  background: rgba(255, 215, 0, 0.14);
+  border: 1px solid rgba(255, 215, 0, 0.35);
+  border-radius: 9px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffd54f;
+  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-name-edit-pencil:hover {
+  transform: scale(1.08);
+  background: rgba(255, 215, 0, 0.24);
+  border-color: #ffd700;
+}
+
+.btn-name-edit-pencil:active {
+  transform: scale(0.92);
+}
+
+.pencil-edit-svg {
+  width: 15px;
+  height: 15px;
+  filter: drop-shadow(0 1px 3px rgba(255, 202, 40, 0.55));
+}
+
+/* Polished High-Contrast Glass Pill Links (Terms, Privacy, Support) */
+.links-row-group {
+  display: flex;
+  gap: 8px;
+  margin: 6px 0 18px;
+  width: 100%;
+}
+
+.btn-link-glass {
+  flex: 1;
+  height: 42px;
+  background: linear-gradient(180deg, rgba(32, 49, 82, 0.9) 0%, rgba(15, 25, 45, 0.95) 100%);
+  border: 1px solid rgba(255, 215, 0, 0.28);
+  border-radius: 15px;
+  color: #f8fafc;
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  gap: 6px;
+  padding: 0 8px;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.24),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.35),
+    0 4px 10px rgba(0, 0, 0, 0.42);
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-link-glass::before {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 6px;
+  right: 6px;
+  height: 42%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 100%);
+  border-radius: 12px 12px 24px 24px;
+  pointer-events: none;
+}
+
+.link-btn-svg {
+  width: 15px;
+  height: 15px;
+  color: #fde047;
+  filter: drop-shadow(0 1px 3px rgba(250, 204, 21, 0.45));
+  flex-shrink: 0;
+}
+
+.btn-link-glass:hover {
+  background: linear-gradient(180deg, rgba(42, 63, 104, 0.95) 0%, rgba(20, 34, 60, 0.98) 100%);
+  border-color: rgba(255, 215, 0, 0.62);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.32),
+    0 0 12px rgba(255, 215, 0, 0.2),
+    0 4px 12px rgba(0, 0, 0, 0.48);
+}
+
+.btn-link-glass:active {
+  transform: scale(0.97);
+}
+
+/* In-Game Stacked Golden Action Buttons */
+.ingame-buttons-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.btn-gold-gel-secondary {
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 48%, #d97706 100%);
+  height: 50px;
+  font-size: 1.15rem;
+}
+
+/* Golden Yellow Gel Pill Buttons (Exact Matching Images 1 & 2) */
+.btn-gold-gel-close {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 56px;
+  border-radius: 28px;
+  border: 2px solid #ffd54f;
+  background: linear-gradient(180deg, #ffea79 0%, #ffb703 45%, #fb8500 100%);
+  color: #3e1a00;
+  font-weight: 900;
+  font-size: 1.35rem;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.55), inset 0 2px 2px rgba(255, 255, 255, 0.8), inset 0 -4px 6px rgba(180, 83, 9, 0.85);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.btn-gold-gel-close::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 14px;
+  right: 14px;
+  height: 42%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.1) 100%);
+  border-radius: 20px 20px 40px 40px;
+  pointer-events: none;
+}
+
+.btn-gold-gel-close:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 8px 26px rgba(245, 158, 11, 0.75);
+}
+
+.btn-gold-gel-close:active {
+  transform: scale(0.96);
+}
+
+/* ==========================================================================
+   VICTORY SCREEN (LEVEL COMPLETE MODAL - Exact Pic 4 Reference)
+   Double Golden Glow Border, 3D Gold Trophy, Flanked by Colorful Poppers
+   Center Large Star (3.2rem), Recessed Coins Capsule, Emerald 2X Ad Pill
+   Single Row: Replay & Next Level (Golden Yellow Gel Pills)
+   ========================================================================== */
+.win-modal-card {
+  max-width: 342px;
+  width: 100%;
+  padding: 24px 20px 22px;
+  background: linear-gradient(168deg, rgba(18, 30, 56, 0.94) 0%, rgba(10, 17, 34, 0.97) 58%, rgba(7, 12, 24, 0.99) 100%) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1.8px solid rgba(255, 215, 0, 0.85) !important;
+  border-radius: 32px !important;
+  box-shadow:
+    0 0 38px rgba(255, 215, 0, 0.28),
+    0 24px 64px rgba(0, 0, 0, 0.92),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.22),
+    inset 0 -10px 24px rgba(0, 0, 0, 0.45) !important;
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: scale(0.65) translateY(45px);
+  opacity: 0;
+  transition: transform 0.42s cubic-bezier(0.175, 0.885, 0.32, 1.25), opacity 0.3s ease;
+  box-sizing: border-box;
+}
+
+.win-modal-card::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(253, 224, 71, 0.45);
+  border-radius: 27px;
+  pointer-events: none;
+  box-shadow: inset 0 0 14px rgba(255, 215, 0, 0.14);
+}
+
+.modal-overlay.active .win-modal-card {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+
+/* ==========================================================================
+   VICTORY SCREEN (LEVEL COMPLETE MODAL)
+   Celebration Hero: 3D Champion Cup Flanked by Bursting Party Poppers
+   Title: CONGRATULATIONS! on single line with golden exclamation mark
+   Subtitle: Level X Completed!
+   ========================================================================== */
+.win-celebration-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 124px;
+  margin: 0 auto 4px;
+}
+
+.win-celebration-hero .win-badge-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 170px;
+  height: 150px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(250, 204, 21, 0.42) 0%, rgba(245, 158, 11, 0.16) 48%, rgba(250, 204, 21, 0) 74%);
+  pointer-events: none;
+  z-index: 1;
+  animation: haloPulse 2.4s infinite ease-in-out;
+}
+
+.win-hero-3d-img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 296px;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 20px rgba(245, 158, 11, 0.42));
+  animation: trophyFloat 2.8s infinite alternate ease-in-out;
+}
+
+/* Festive Party Poppers with Crisp Confetti Ribbons & Stars */
+.celebration-popper {
+  position: absolute;
+  top: 2px;
+  width: 72px;
+  height: 72px;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.celebration-popper.popper-left {
+  left: 2px;
+  animation: popperBlastLeft 2.2s infinite ease-in-out alternate;
+}
+
+.celebration-popper.popper-right {
+  right: 2px;
+  animation: popperBlastRight 2.2s infinite ease-in-out alternate;
+}
+
+.popper-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45));
+}
+
+@keyframes popperBlastLeft {
+  0% { transform: scale(0.95) rotate(-2deg); }
+  100% { transform: scale(1.06) rotate(2deg); }
+}
+
+@keyframes popperBlastRight {
+  0% { transform: scale(0.95) rotate(2deg); }
+  100% { transform: scale(1.06) rotate(-2deg); }
+}
+
+/* 1. Sculpted 3D Golden Cup Celebration Badge */
+.win-celebration-badge {
+  position: relative;
+  z-index: 2;
+  width: 112px;
+  height: 112px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.win-badge-halo {
+  position: absolute;
+  inset: -18px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(250, 204, 21, 0.38) 0%, rgba(250, 204, 21, 0) 70%);
+  animation: haloPulse 2.4s infinite ease-in-out;
+}
+
+.win-trophy-svg {
+  width: 112px;
+  height: 112px;
+  filter: drop-shadow(0 6px 22px rgba(245, 158, 11, 0.7));
+  animation: trophyFloat 2.6s infinite alternate ease-in-out;
+}
+
+/* 2. Top Title: CONGRATULATIONS! */
+.win-congratulations-title {
+  background: linear-gradient(180deg, #fffdf0 0%, #fde047 38%, #f59e0b 82%, #d97706 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: clamp(1.22rem, 5.4vw, 1.58rem);
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  line-height: 1.1;
+  margin: 2px 0 6px;
+  filter: drop-shadow(0 2px 6px rgba(245, 158, 11, 0.45));
+  animation: titleShinePulse 2.4s infinite alternate ease-in-out;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gold-exclamation-mark {
+  background: linear-gradient(180deg, #ffffff 0%, #ffe600 50%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.7));
+  display: inline;
+  margin-left: 1px;
+}
+
+/* 3. Subtitle: Level X Completed! */
+.win-level-completed-text {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #f8fafc;
+  margin: 0 0 14px;
+  letter-spacing: 0.25px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+/* 4. Animated 3 Rounded Beveled 3D Golden Stars Row */
+.win-stars-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.win-star-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.65)) drop-shadow(0 3px 5px rgba(0, 0, 0, 0.65));
+  line-height: 1;
+}
+
+.win-star-item .win-star-svg {
+  display: block;
+}
+
+.win-star-item.star-side-left {
+  width: 39px;
+  height: 39px;
+  transform: rotate(0deg);
+  animation: winStarPopSide 0.52s cubic-bezier(0.175, 0.885, 0.32, 1.35) 0.16s backwards;
+}
+
+.win-star-item.star-center-main {
+  width: 56px;
+  height: 56px;
+  transform: translateY(-5px);
+  animation: winStarPopCenter 0.58s cubic-bezier(0.175, 0.885, 0.32, 1.35) 0.32s backwards;
+}
+
+.win-star-item.star-side-right {
+  width: 39px;
+  height: 39px;
+  transform: rotate(0deg);
+  animation: winStarPopSide 0.52s cubic-bezier(0.175, 0.885, 0.32, 1.35) 0.48s backwards;
+}
+
+@keyframes winStarPopSide {
+  0% { transform: scale(0) translateY(6px); opacity: 0; }
+  75% { transform: scale(1.24) translateY(-2px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+@keyframes winStarPopCenter {
+  0% { transform: scale(0) translateY(8px); opacity: 0; }
+  75% { transform: scale(1.26) translateY(-9px); opacity: 1; }
+  100% { transform: scale(1) translateY(-5px); opacity: 1; }
+}
+
+/* 5. Coins Reward Display (Recessed 3D Dark Capsule - Exact Pic Reference) */
+.win-coins-display.coins-pill-inset {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(12, 19, 34, 0.92);
+  border: 1.2px solid rgba(250, 204, 21, 0.42);
+  border-radius: 999px;
+  padding: 4px 24px 4px 6px;
+  height: 48px;
+  box-sizing: border-box;
+  gap: 10px;
+  margin-bottom: 16px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.72), 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.win-coins-display .coin-3d-icon {
+  width: 38px;
+  height: 38px;
+}
+
+.win-coins-display .coin-svg-3d {
+  width: 38px;
+  height: 38px;
+}
+
+.coin-svg-lg {
+  width: 38px;
+  height: 38px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.65));
+}
+
+.win-reward-amount {
+  font-family: inherit;
+  font-size: 1.32rem;
+  font-weight: 900;
+  color: #facc15;
+  letter-spacing: 0.3px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  line-height: 1;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.win-reward-amount.pulse-gain {
+  animation: rewardGainBounce 0.65s cubic-bezier(0.175, 0.885, 0.32, 1.25);
+}
+
+/* 6. Watch Ad Button (Double Coins / 2X - Full Pill Emerald Gloss) */
+.btn-win-double-ad {
+  width: 100%;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, #34d399 0%, #10b981 42%, #059669 100%);
+  border: 1.6px solid #6ee7b7;
+  border-radius: 999px;
+  padding: 0 16px;
+  margin-bottom: 16px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(5, 150, 105, 0.42), inset 0 1.5px 2px rgba(255, 255, 255, 0.55);
+  transition: transform 0.15s ease, filter 0.2s ease;
+  box-sizing: border-box;
+}
+
+.btn-win-double-ad::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 18px;
+  right: 18px;
+  height: 40%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.04) 100%);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.btn-win-double-ad:hover {
+  filter: brightness(1.06);
+}
+
+.btn-win-double-ad:active {
+  transform: scale(0.97);
+}
+
+.btn-win-double-ad::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -60%;
+  width: 50%;
+  height: 200%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  transform: rotate(30deg);
+  animation: adShineSweep 2.8s infinite;
+  pointer-events: none;
+}
+
+.btn-win-double-ad.claimed {
+  pointer-events: none;
+}
+
+.ad-btn-icon-wrap {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ad-play-svg {
+  width: 30px;
+  height: 30px;
+  filter: drop-shadow(0 2px 6px rgba(34, 197, 94, 0.6));
+}
+
+.ad-btn-text-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1;
+  margin: 0 10px;
+  text-align: left;
+}
+
+.ad-action-title {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.15;
+}
+
+.ad-action-sub {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #d1fae5;
+}
+
+.ad-badge-shine {
+  background: rgba(167, 243, 208, 0.45);
+  color: #064e3b;
+  font-weight: 900;
+  font-size: 0.78rem;
+  padding: 5px 11px;
+  border-radius: 999px;
+  letter-spacing: 0.4px;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  flex-shrink: 0;
+}
+
+/* 7. Bottom Action Row: Full-Pill Side-by-Side Glossy 3D Golden Buttons */
+.win-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.btn-win-action-replay,
+.btn-win-action-next {
+  flex: 1;
+  height: 50px;
+  border-radius: 999px;
+  border: 1.8px solid #fef08a;
+  background: linear-gradient(180deg, #fff078 0%, #fbbf24 44%, #f59e0b 82%, #d97706 100%);
+  color: #361702;
+  font-weight: 900;
+  font-size: 1.06rem;
+  letter-spacing: 0.25px;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 6px 20px rgba(245, 158, 11, 0.42),
+    inset 0 2px 2px rgba(255, 255, 255, 0.78),
+    inset 0 -3px 5px rgba(146, 64, 14, 0.72);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.15s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-win-action-replay::before,
+.btn-win-action-next::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 14px;
+  right: 14px;
+  height: 40%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.05) 100%);
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.btn-win-action-replay:hover,
+.btn-win-action-next:hover {
+  filter: brightness(1.08);
+}
+
+.btn-win-action-replay:active,
+.btn-win-action-next:active {
+  transform: scale(0.96);
+}
+
+/* Primary Golden Yellow 'Close' Button */
+.btn-gold-primary {
+  width: 100%;
+  padding: 15px;
+  border-radius: 20px;
+  border: none;
+  background: var(--gold-gradient);
+  color: var(--gold-btn-text);
+  font-weight: 900;
+  font-size: 1.1rem;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px var(--gold-glow);
+  transition: transform 0.15s ease;
+  margin-bottom: 8px;
+}
+
+.btn-gold-primary:active {
+  transform: scale(0.96);
+}
+
+.btn-secondary-white {
+  width: 100%;
+  padding: 13px;
+  border-radius: 18px;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  font-weight: 800;
+  font-size: 0.98rem;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.btn-secondary-white:active {
+  transform: scale(0.96);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* Toggle Switch with Golden Active State (Legacy Fallback) */
+.switch { position: relative; display: inline-block; width: 48px; height: 28px; }
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider {
+  position: absolute; cursor: pointer; inset: 0;
+  background-color: #334155; transition: .25s; border-radius: 28px;
+}
+.slider:before {
+  position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px;
+  background-color: white; transition: .25s; border-radius: 50%;
+}
+input:checked + .slider { background-color: #ffd700; }
+input:checked + .slider:before { transform: translateX(20px); }
+
+/* 3D Luminous Neon Cyan Switch with Glass Knob (Exact Images 1 & 2 Reference) */
+.neon-switch {
+  position: relative;
+  display: inline-block;
+  width: 66px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.neon-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.glass-knob-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background: #111a2e;
+  border: 2px solid rgba(0, 240, 255, 0.45);
+  border-radius: 36px;
+  transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+
+.glass-knob-slider::before {
+  position: absolute;
+  content: "";
+  height: 28px;
+  width: 28px;
+  left: 3px;
+  bottom: 2px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e0f2fe 35%, #94a3b8 75%, #475569 100%);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5), inset 0 2px 2px #ffffff;
+  transition: transform 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.25);
+}
+
+.neon-switch input:checked + .glass-knob-slider {
+  background: linear-gradient(135deg, #00f2fe 0%, #0ea5e9 55%, #f59e0b 100%);
+  border-color: #fde047;
+  box-shadow: 0 0 14px rgba(0, 242, 254, 0.68), 0 0 8px rgba(255, 215, 0, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.55);
+}
+
+.neon-switch input:checked + .glass-knob-slider::before {
+  transform: translateX(29px);
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f0fdf4 40%, #e2e8f0 85%, #cbd5e1 100%);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4), inset 0 2px 2px #ffffff, 0 0 8px rgba(255, 255, 255, 0.9);
+}
+
+/* Fireworks Celebration Canvas - Full-screen top-level patakhy overlay */
+#confetti-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 150;
+}
+
+/* ==========================================================================
+   ANIMATIONS & KEYFRAMES
+   ========================================================================= */
+@keyframes radarRingGold {
+  0% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.75); }
+  70% { box-shadow: 0 0 0 16px rgba(255, 215, 0, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
+}
+
+@keyframes playPulseGold {
+  0% { box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4); transform: scale(1); }
+  100% { box-shadow: 0 10px 32px rgba(255, 215, 0, 0.75); transform: scale(1.02); }
+}
+
+@keyframes dashTravel {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -28; }
+}
+
+@keyframes bobArrow {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-7px); }
+}
+
+@keyframes floatOrb {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(25px, 35px); }
+}
+
+@keyframes starTwinkle {
+  0% { opacity: 0.15; transform: scale(0.8); }
+  100% { opacity: 0.9; transform: scale(1.25); filter: drop-shadow(0 0 4px #ffd700); }
+}
+
+@keyframes capDropPop {
+  0% { transform: translateY(-34px) scale(0.6); opacity: 0; }
+  65% { transform: translateY(2px) scale(1.15); opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes shakeBottle {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px) rotate(-3deg); }
+  40% { transform: translateX(7px) rotate(3deg); }
+  60% { transform: translateX(-5px) rotate(-2deg); }
+  80% { transform: translateX(5px) rotate(2deg); }
+}
+
+@keyframes haloPulse {
+  0%, 100% { transform: scale(0.85); opacity: 0.45; }
+  50% { transform: scale(1.25); opacity: 0.85; }
+}
+
+@keyframes trophyFloat {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-7px); }
+}
+
+@keyframes titleShinePulse {
+  0% { filter: drop-shadow(0 2px 6px rgba(250, 204, 21, 0.4)); transform: scale(1); }
+  100% { filter: drop-shadow(0 4px 18px rgba(250, 204, 21, 0.9)); transform: scale(1.02); }
+}
+
+@keyframes winStarPop {
+  0% { transform: scale(0) rotate(-40deg); opacity: 0; }
+  75% { transform: scale(1.35) rotate(10deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes adShineSweep {
+  0% { transform: translateX(-120%) rotate(25deg); }
+  35%, 100% { transform: translateX(240%) rotate(25deg); }
+}
+
+@keyframes rewardGainBounce {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.3); color: #4ade80; }
+  100% { transform: scale(1); }
+}
+
+@keyframes moonGlowPulse {
+  0% { transform: scale(0.9); opacity: 0.35; }
+  100% { transform: scale(1.18); opacity: 0.85; }
+}
+
+@keyframes moonFloat {
+  0% { transform: translateY(0) rotate(0deg); }
+  100% { transform: translateY(-7px) rotate(-3deg); }
+}
+
+
+/* Support Email Action Pill */
+.support-email-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(0, 242, 254, 0.14);
+  border: 1.5px solid rgba(0, 242, 254, 0.45);
+  color: #00f2fe;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 10px 0;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.support-email-pill:hover, .support-email-pill:active {
+  background: rgba(0, 242, 254, 0.25);
+  border-color: #00f2fe;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.legal-content p {
+  margin: 8px 0;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+}
+
+.legal-content strong {
+  color: #f6be42;
+}
+
+/* ==========================================================================
+   DEADLOCK / NO MORE MOVES MODAL (Visual Perfection)
+   ========================================================================== */
+.stuck-modal-card {
+  max-width: 334px;
+  width: 100%;
+  padding: 24px 20px 22px !important;
+  text-align: center;
+}
+
+/* 3D Warning Badge Hero */
+.stuck-hero-badge {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stuck-badge-halo {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 179, 0, 0.45) 0%, rgba(255, 112, 67, 0.15) 50%, transparent 70%);
+  animation: auraStarTwinkle 2.5s infinite alternate ease-in-out;
+}
+
+.stuck-badge-svg {
+  width: 64px;
+  height: 64px;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+}
+
+/* 3D Gradient Puffy Title */
+.stuck-modal-title {
+  font-family: inherit;
+  font-size: 1.85rem;
+  font-weight: 900;
+  margin: 0 0 8px;
+  letter-spacing: 0.5px;
+  background: linear-gradient(180deg, #ffffff 0%, #ffe082 35%, #ff9800 75%, #f57c00 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 4px rgba(245, 124, 0, 0.6));
+}
+
+.stuck-modal-sub {
+  color: #cbd5e1;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  margin: 0 0 22px;
+  padding: 0 6px;
+}
+
+/* Stacked Buttons */
+.stuck-buttons-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+/* 1. Golden Gel Pill Button for + Free Bottle */
+.btn-stuck-gold-pill {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 54px;
+  border-radius: 27px;
+  border: 2px solid #ffd54f;
+  background: linear-gradient(180deg, #ffea79 0%, #ffb703 45%, #fb8500 100%);
+  color: #3e1a00;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 
+    0 6px 20px rgba(245, 158, 11, 0.55), 
+    inset 0 2px 2px rgba(255, 255, 255, 0.8), 
+    inset 0 -4px 6px rgba(180, 83, 9, 0.85);
+  transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.btn-stuck-gold-pill::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 14px;
+  right: 14px;
+  height: 42%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.1) 100%);
+  border-radius: 20px 20px 40px 40px;
+  pointer-events: none;
+}
+
+.btn-stuck-gold-pill:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.75);
+}
+
+.btn-stuck-gold-pill:active {
+  transform: scale(0.96);
+}
+
+.btn-stuck-gold-pill .stuck-btn-text {
+  font-weight: 900;
+  font-size: 1.25rem;
+  letter-spacing: 0.3px;
+}
+
+.stuck-tube-icon-wrap {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stuck-flask-svg {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4));
+}
+
+/* 2. Frosted Midnight Glass Pill Button for Restart Level */
+.btn-stuck-glass-pill {
+  position: relative;
+  width: 100%;
+  height: 48px;
+  border-radius: 24px;
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.18);
+  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-stuck-glass-pill:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.btn-stuck-glass-pill:active {
+  transform: scale(0.96);
+}
+
+.btn-stuck-glass-pill .stuck-btn-text {
+  font-weight: 800;
+  font-size: 1.08rem;
+  letter-spacing: 0.3px;
+}
+
+.stuck-reload-svg {
+  width: 20px;
+  height: 20px;
+  color: #ffd54f;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+
+
+/* ==========================================================================
+   REWARDED VIDEO ADS SYSTEM (AdMob + Browser Simulator + Action Bar Badges)
+   ========================================================================== */
+
+/* 1. Free Coins Pill Button on Roadmap Screen Header */
+.btn-free-coins-ad {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 8px;
+  height: 38px;
+  border-radius: 20px;
+  border: 1.5px solid rgba(74, 222, 128, 0.7);
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.22) 0%, rgba(16, 185, 129, 0.38) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #86efac;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.45);
+  transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.2s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-free-coins-ad:hover {
+  filter: brightness(1.15);
+  box-shadow: 0 6px 18px rgba(34, 197, 94, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.6);
+}
+
+.btn-free-coins-ad:active {
+  transform: scale(0.95);
+  filter: brightness(0.92);
+}
+
+.free-coins-icon-wrap {
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.free-coins-play-svg {
+  width: 20px;
+  height: 20px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
+}
+
+.free-coins-label {
+  font-family: inherit;
+  font-weight: 900;
+  font-size: 0.84rem;
+  letter-spacing: 0.3px;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8), 0 0 8px rgba(74, 222, 128, 0.6);
+}
+
+/* 2. Dynamic Glowing Green "Free (Ad)" Badge for In-Game Power-Ups */
+.pod-cost-badge.ad-badge-glow {
+  background: linear-gradient(180deg, #4ade80 0%, #22c55e 50%, #15803d 100%);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+  animation: adBadgePulse 2.2s infinite ease-in-out;
+  padding: 3px 8px;
+  gap: 4px;
+}
+
+.badge-ad-play-svg {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+}
+
+.cost-ad-label {
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 900;
+  color: #ffffff;
+  white-space: nowrap;
+  letter-spacing: 0.2px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+@keyframes adBadgePulse {
+  0%, 100% {
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+  }
+  50% {
+    box-shadow: 0 4px 20px rgba(74, 222, 128, 0.85), 0 0 10px rgba(74, 222, 128, 0.6), inset 0 1px 2px rgba(255, 255, 255, 0.9);
+  }
+}
+
+/* 3. Smooth Coin Counter Number Pop Animation */
+@keyframes coinNumberPop {
+  0% { transform: scale(1); }
+  35% {
+    transform: scale(1.32);
+    color: #fef08a;
+    text-shadow: 0 0 16px rgba(250, 204, 21, 0.95), 0 0 30px rgba(245, 158, 11, 0.8);
+  }
+  70% { transform: scale(0.96); }
+  100% { transform: scale(1); }
+}
+
+.coin-pop {
+  animation: coinNumberPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  display: inline-block;
+}
+
+/* 4. Sleek AdMob Browser Fallback Simulator Modal Overlay */
+.admob-sim-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(6, 11, 25, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.admob-sim-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.admob-sim-card {
+  position: relative;
+  width: 90%;
+  max-width: 330px;
+  background: linear-gradient(180deg, #131b2e 0%, #0c1220 100%);
+  border-radius: 26px;
+  padding: 24px 20px 20px 20px;
+  border: 2px solid rgba(74, 222, 128, 0.45);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.8), 0 0 32px rgba(34, 197, 94, 0.25), inset 0 1px 2px rgba(255, 255, 255, 0.25);
+  text-align: center;
+  animation: simCardEntrance 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes simCardEntrance {
+  0% { transform: scale(0.85); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.admob-sim-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #94a3b8;
+  font-size: 0.9rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.admob-sim-close:hover {
+  background: rgba(239, 68, 68, 0.25);
+  border-color: #ef4444;
+  color: #ffffff;
+}
+
+.admob-sim-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: rgba(34, 197, 94, 0.15);
+  border: 1px solid rgba(74, 222, 128, 0.35);
+  margin-bottom: 12px;
+}
+
+.admob-logo-chip {
+  font-weight: 900;
+  font-size: 0.78rem;
+  color: #4ade80;
+  letter-spacing: 0.3px;
+}
+
+.admob-test-label {
+  font-size: 0.74rem;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.admob-sim-screen {
+  position: relative;
+  border-radius: 18px;
+  padding: 24px 16px;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.85) 0%, rgba(2, 6, 23, 0.95) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+
+.admob-sim-waves {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 30%, rgba(34, 197, 94, 0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.admob-sim-center-content {
+  position: relative;
+  z-index: 2;
+}
+
+.admob-sim-timer-ring {
+  width: 66px;
+  height: 66px;
+  margin: 0 auto 12px auto;
+  border-radius: 50%;
+  border: 3px solid #22c55e;
+  box-shadow: 0 0 20px rgba(34, 197, 94, 0.6), inset 0 0 12px rgba(34, 197, 94, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(34, 197, 94, 0.08);
+}
+
+.admob-sim-timer-digit {
+  font-size: 2rem;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 0 12px rgba(74, 222, 128, 0.85);
+}
+
+.admob-sim-title {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #ffffff;
+  margin: 0 0 4px 0;
+  letter-spacing: 0.2px;
+}
+
+.admob-sim-subtitle {
+  font-size: 0.82rem;
+  color: #94a3b8;
+  margin: 0 0 16px 0;
+}
+
+.admob-sim-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.admob-sim-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #22c55e, #4ade80, #fde047);
+  border-radius: 3px;
+  width: 0%;
+}
+
+.admob-sim-footer {
+  margin-top: 14px;
+  font-size: 0.74rem;
+  color: #64748b;
+}
+
+/* 5. Sleek Floating Toast Notification */
+.admob-toast-container {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10001;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.admob-toast-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.95) 0%, rgba(5, 150, 105, 0.95) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.86rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 16px rgba(34, 197, 94, 0.5);
+  opacity: 0;
+  transform: translateY(-12px) scale(0.95);
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.admob-toast-pill.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.admob-toast-icon {
+  font-size: 1rem;
+}
+
+.admob-toast-text {
+  font-family: inherit;
+  letter-spacing: 0.2px;
+}
+
+
+/* ==========================================================================
+   FREE COINS MODAL (Triggered by Coins (+) Button)
+   ========================================================================== */
+.free-coins-modal-card {
+  max-width: 320px;
+  width: 90%;
+  padding: 30px 22px 24px 22px;
+  text-align: center;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.free-coins-close-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: #94a3b8;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.free-coins-close-btn:hover {
+  background: rgba(239, 68, 68, 0.25);
+  border-color: #ef4444;
+  color: #ffffff;
+}
+
+.free-coins-hero-badge {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 4px;
+}
+
+.free-coins-icon-halo {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(250, 204, 21, 0.45) 0%, rgba(245, 158, 11, 0.15) 55%, transparent 75%);
+  animation: auraPulseSlow 2.5s infinite alternate ease-in-out;
+}
+
+.free-coins-modal-svg {
+  width: 72px;
+  height: 72px;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.65));
+}
+
+.free-coins-modal-title {
+  font-size: 1.55rem;
+  font-weight: 900;
+  color: #ffffff;
+  margin: 0;
+  letter-spacing: 0.5px;
+  text-shadow: 0 0 16px rgba(250, 204, 21, 0.6), 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.free-coins-modal-sub {
+  font-size: 0.92rem;
+  color: #cbd5e1;
+  margin: 0;
+  line-height: 1.45;
+}
+
+.btn-watch-ad-popup {
+  width: 100% !important;
+  margin-top: 8px !important;
+}
