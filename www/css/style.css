@@ -56,19 +56,26 @@ html, body {
   width: 100%;
   height: 100%;
   height: 100vh;
+  height: 100svh;
+  height: 100dvh;
   overflow: hidden;
+  overscroll-behavior: none;
   background: #05070d;
   color: var(--text-main);
   touch-action: manipulation;
 }
 
 /* ==========================================================================
-   1. VIEWPORT: Strict 9:16 Mobile Framing
+   1. VIEWPORT: Strict 9:16 Mobile Framing & Full Dynamic Viewport Scaling
    ========================================================================== */
 #app-container {
   width: 100%;
   max-width: 430px;
+  height: 100%;
   height: 100vh;
+  height: 100svh;
+  height: 100dvh;
+  min-height: 0;
   margin: 0 auto;
   position: relative;
   overflow: hidden;
@@ -179,6 +186,8 @@ html, body {
   inset: 0;
   display: flex;
   flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
   padding-top: var(--safe-top);
   padding-bottom: var(--safe-bottom);
   opacity: 0;
@@ -263,16 +272,17 @@ html, body {
   position: relative;
   z-index: 4;
   width: 100%;
-  padding: 18px 26px 10px;
+  flex-shrink: 0;
+  padding: clamp(10px, 2dvh, 18px) clamp(18px, 6vw, 26px) clamp(8px, 1.5dvh, 12px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 11px;
+  gap: clamp(6px, 1.2dvh, 11px);
   background: linear-gradient(180deg, rgba(14, 22, 41, 0) 0%, rgba(14, 22, 41, 0.85) 35%, rgba(12, 19, 36, 0.96) 100%);
 }
 
 .loading-title-label {
-  font-size: 1.24rem;
+  font-size: clamp(1.02rem, 2.2dvh, 1.24rem);
   font-weight: 900;
   letter-spacing: 1.5px;
   color: #f8fafc;
@@ -283,7 +293,7 @@ html, body {
   position: relative;
   width: 100%;
   max-width: 326px;
-  height: 40px;
+  height: clamp(32px, 4.8dvh, 40px);
   padding: 4px;
   border-radius: 999px;
   background: linear-gradient(180deg, rgba(203, 213, 225, 0.42) 0%, rgba(30, 41, 59, 0.75) 52%, rgba(203, 213, 225, 0.34) 100%);
@@ -652,7 +662,8 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 18px 10px;
+  flex-shrink: 0;
+  padding: clamp(8px, 1.5dvh, 14px) clamp(10px, 3.4vw, 18px) clamp(6px, 1.1dvh, 10px);
   background: rgba(10, 15, 29, 0.75);
   backdrop-filter: var(--glass-blur);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -736,9 +747,10 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px 6px;
+  flex-shrink: 0;
+  padding: clamp(6px, 1.2dvh, 10px) clamp(10px, 3.2vw, 14px) clamp(4px, 0.8dvh, 6px);
   position: relative;
-  min-height: 48px;
+  min-height: clamp(42px, 5.8dvh, 48px);
   z-index: 30;
 }
 
@@ -779,11 +791,12 @@ html, body {
 }
 
 .road-scroll-viewport {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
   position: relative;
-  padding: 24px 16px 120px;
+  padding: 20px 16px clamp(90px, 14dvh, 120px);
   -webkit-overflow-scrolling: touch;
 }
 
@@ -973,7 +986,7 @@ html, body {
   bottom: 0;
   left: 0;
   right: 0;
-  padding: 16px 20px 24px;
+  padding: clamp(10px, 1.8dvh, 16px) 20px calc(clamp(12px, 2.4dvh, 24px) + var(--safe-bottom));
   background: linear-gradient(180deg, rgba(10, 15, 29, 0) 0%, rgba(10, 15, 29, 0.95) 45%, #0a0f1d 100%);
   display: flex;
   justify-content: center;
@@ -983,12 +996,12 @@ html, body {
 .btn-floating-play-gold {
   width: 100%;
   max-width: 320px;
-  padding: 16px 24px;
+  padding: clamp(12px, 1.8dvh, 16px) 24px;
   background: var(--gold-gradient);
   border: 2px solid #ffffff;
   border-radius: 24px;
   color: var(--gold-btn-text);
-  font-size: 1.15rem;
+  font-size: clamp(1rem, 2.2dvh, 1.15rem);
   font-weight: 900;
   letter-spacing: 0.5px;
   cursor: pointer;
@@ -1013,12 +1026,13 @@ html, body {
 }
 
 .game-arena {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-  padding: 10px 14px;
+  padding: clamp(4px, 1dvh, 10px) clamp(8px, 2.6vw, 14px);
   overflow: visible;
 }
 
@@ -1041,8 +1055,8 @@ html, body {
 }
 
 .bottles-grid.three-rows {
-  --tube-w: 42px;
-  --tube-h: 146px;
+  --tube-w: var(--fit-tube-w, 42px);
+  --tube-h: var(--fit-tube-h, 146px);
   gap: var(--grid-row-gap, 21px);
 }
 
@@ -1051,8 +1065,8 @@ html, body {
 }
 
 .bottles-grid.four-rows {
-  --tube-w: 38px;
-  --tube-h: 118px;
+  --tube-w: var(--fit-tube-w, 38px);
+  --tube-h: var(--fit-tube-h, 118px);
   gap: var(--grid-row-gap, 16px);
 }
 
@@ -1060,17 +1074,9 @@ html, body {
   gap: var(--grid-col-gap, 15px);
 }
 
-@media (max-height: 740px) {
-  .bottles-grid.three-rows {
-    --tube-w: 40px;
-    --tube-h: 132px;
-    gap: calc(var(--grid-row-gap, 21px) * 0.82);
-  }
-  .bottles-grid.four-rows {
-    --tube-w: 36px;
-    --tube-h: 106px;
-    gap: calc(var(--grid-row-gap, 16px) * 0.82);
-  }
+.bottles-grid:not(.three-rows):not(.four-rows):not(.giant-grid) {
+  --tube-w: var(--fit-tube-w, 48px);
+  --tube-h: var(--fit-tube-h, 190px);
 }
 
 .bottles-grid.giant-grid {
@@ -1110,7 +1116,7 @@ html, body {
 }
 
 .glass-milk-bottle.selected {
-  transform: translateY(-28px);
+  transform: translateY(var(--tube-lift, -28px));
   filter: drop-shadow(0 0 16px rgba(0, 242, 254, 0.85));
   z-index: 35;
 }
@@ -1710,8 +1716,9 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 14px 22px;
-  gap: 14px;
+  flex-shrink: 0;
+  padding: clamp(6px, 1.2dvh, 10px) clamp(10px, 3.2vw, 14px) clamp(10px, 2.4dvh, 22px);
+  gap: clamp(8px, 3vw, 14px);
   background: rgba(10, 15, 29, 0.88);
   backdrop-filter: var(--glass-blur);
   border-top: 1px solid rgba(255, 255, 255, 0.08);
@@ -1725,14 +1732,14 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: clamp(2px, 0.5dvh, 4px);
   background: linear-gradient(180deg, #28374d 0%, #1a2536 55%, #121a27 100%);
   border: 1.8px solid rgba(255, 255, 255, 0.18);
-  border-radius: 26px;
-  padding: 12px 8px 10px;
-  min-width: 96px;
+  border-radius: clamp(18px, 2.8dvh, 26px);
+  padding: clamp(6px, 1.1dvh, 12px) 6px clamp(5px, 0.9dvh, 10px);
+  min-width: 0;
   max-width: 114px;
-  height: 104px;
+  height: clamp(68px, 11.2dvh, 104px);
   flex: 1;
   cursor: pointer;
   box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.45), inset 0 0 14px rgba(255, 255, 255, 0.06), inset 0 -4px 8px rgba(0, 0, 0, 0.8), 0 8px 24px rgba(0, 0, 0, 0.65);
@@ -1771,8 +1778,8 @@ html, body {
 }
 
 .act-3d-icon-wrap {
-  width: 44px;
-  height: 44px;
+  width: clamp(28px, 4.4dvh, 44px);
+  height: clamp(28px, 4.4dvh, 44px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1780,13 +1787,13 @@ html, body {
 }
 
 .act-icon-svg {
-  width: 42px;
-  height: 42px;
+  width: 100%;
+  height: 100%;
   overflow: visible;
 }
 
 .act-label {
-  font-size: 1.05rem;
+  font-size: clamp(0.82rem, 1.55dvh, 1.05rem);
   font-weight: 900;
   color: #ffffff;
   letter-spacing: 0.3px;
@@ -1799,13 +1806,13 @@ html, body {
 /* 3D Golden Pill Cost Badges (Matching Image 1 Reference) */
 .pod-cost-badge {
   position: absolute;
-  top: -10px;
+  top: clamp(-9px, -1.1dvh, -10px);
   right: 2px;
   background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 50%, #d97706 100%);
   color: #451a03;
   font-weight: 900;
-  font-size: 0.88rem;
-  padding: 3px 10px;
+  font-size: clamp(0.74rem, 1.35dvh, 0.88rem);
+  padding: 2px clamp(7px, 2vw, 10px);
   border-radius: 14px;
   display: inline-flex;
   align-items: center;
@@ -1848,7 +1855,10 @@ html, body {
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s ease;
-  padding: 20px;
+  padding: clamp(10px, 2dvh, 20px) clamp(12px, 3.5vw, 20px);
+  padding-top: max(clamp(10px, 2dvh, 20px), var(--safe-top));
+  padding-bottom: max(clamp(10px, 2dvh, 20px), var(--safe-bottom));
+  overflow-y: auto;
 }
 
 .modal-overlay.active {
@@ -3495,4 +3505,115 @@ input:checked + .slider:before { transform: translateX(20px); }
 .btn-watch-ad-popup {
   width: 100% !important;
   margin-top: 8px !important;
+}
+
+/* ==========================================================================
+   RESPONSIVE VIEWPORT ADAPTATION (Small Phones, Mobile Address Bars, Notches)
+   ========================================================================== */
+@media (max-width: 375px) {
+  .brand-game-logo-img {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+  .brand-badge {
+    gap: 7px;
+  }
+  .brand-title-gold {
+    font-size: 0.92rem;
+  }
+  .brand-sub-white {
+    font-size: 0.6rem;
+    letter-spacing: 0.7px;
+  }
+  .coins-pill-inset {
+    height: 34px;
+    padding: 2px 10px 2px 2px;
+    gap: 5px;
+  }
+  .coin-3d-icon, .coin-svg-3d {
+    width: 30px;
+    height: 30px;
+  }
+  .coin-amount-bold {
+    font-size: 1.05rem;
+  }
+  .btn-settings-metallic {
+    width: 36px;
+    height: 36px;
+  }
+  .gear-3d-svg {
+    width: 34px;
+    height: 34px;
+  }
+  .game-sub-pill-level {
+    font-size: 0.82rem;
+    padding: 0 11px;
+    height: 32px;
+  }
+}
+
+@media (max-height: 700px) {
+  .modal-card-midnight,
+  .double-gold-card {
+    padding: 16px 16px 14px !important;
+    border-radius: 26px !important;
+  }
+  .win-modal-card {
+    padding: 14px 16px 14px !important;
+  }
+  .win-celebration-hero {
+    min-height: 92px;
+    margin-bottom: 2px;
+  }
+  .win-hero-3d-img {
+    max-width: 230px;
+  }
+  .win-congratulations-title {
+    margin: 0 0 4px;
+  }
+  .win-level-completed-text {
+    font-size: 0.96rem;
+    margin: 0 0 10px;
+  }
+  .win-stars-row {
+    margin-bottom: 10px;
+  }
+  .win-star-item.star-side-left,
+  .win-star-item.star-side-right {
+    width: 32px;
+    height: 32px;
+  }
+  .win-star-item.star-center-main {
+    width: 44px;
+    height: 44px;
+  }
+  .win-coins-display.coins-pill-inset {
+    height: 40px;
+    margin-bottom: 10px;
+  }
+  .btn-win-double-ad {
+    height: 46px;
+    margin-bottom: 10px;
+  }
+  .btn-win-action-replay,
+  .btn-win-action-next {
+    height: 42px;
+  }
+  .settings-header-badge {
+    margin-bottom: 10px;
+  }
+  .modal-gold-title {
+    font-size: 1.55rem;
+  }
+}
+
+@media (max-height: 600px) {
+  .loading-art-wrap {
+    align-items: center;
+  }
+  .loading-hero-img {
+    object-fit: cover;
+    object-position: center 15%;
+  }
 }

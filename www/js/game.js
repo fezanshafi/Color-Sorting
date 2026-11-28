@@ -233,9 +233,16 @@ class ColorSortGameEngine {
       }, { passive: true });
     }
 
-    window.addEventListener('resize', () => {
+    const onViewportResize = () => {
       this.drawRoadLightBeam();
-    });
+      if (this.currentScreen === 'GAME' && !this.isBusy && this.tubes.length > 0) {
+        this._renderBottles();
+      }
+    };
+    window.addEventListener('resize', onViewportResize);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', onViewportResize);
+    }
 
     // Main Settings: Close Button
     document.getElementById('btn-close-main-settings')?.addEventListener('click', () => {
@@ -774,15 +781,46 @@ class ColorSortGameEngine {
       row: Math.max(14, Math.round(32 - (tubeCount - 6) * 1.4))
     };
     const maxInAnyRow = Math.min(5, Math.ceil(tubeCount / numRows));
-    const estTubeW = numRows >= 4 ? 38 : (numRows === 3 ? 42 : 48);
+    const baseTubeW = numRows >= 4 ? 38 : (numRows === 3 ? 42 : 48);
+    const baseTubeH = numRows >= 4 ? 118 : (numRows === 3 ? 146 : 190);
     const arenaWrap = this.hud.bottlesContainer.parentElement;
-    const availArenaW = ((arenaWrap && arenaWrap.clientWidth > 0) ? arenaWrap.clientWidth : Math.min(window.innerWidth || 390, 430)) - 28;
-    const maxSafeColGap = maxInAnyRow > 1
-      ? Math.floor((availArenaW - maxInAnyRow * estTubeW - 14) / (maxInAnyRow - 1))
-      : preset.col;
-    const colGap = Math.max(10, Math.min(preset.col, maxSafeColGap));
-    const rowGap = preset.row;
+    const availArenaW = ((arenaWrap && arenaWrap.clientWidth > 0) ? arenaWrap.clientWidth : Math.min(window.innerWidth || 390, 430)) - 20;
+    const availArenaH = (arenaWrap && arenaWrap.clientHeight > 0) ? (arenaWrap.clientHeight - 12) : 0;
 
+    const maxSafeColGap = maxInAnyRow > 1
+      ? Math.floor((availArenaW - maxInAnyRow * baseTubeW - 14) / (maxInAnyRow - 1))
+      : preset.col;
+    let colGap = Math.max(8, Math.min(preset.col, maxSafeColGap));
+    let rowGap = preset.row;
+    let tubeW = baseTubeW;
+    let tubeH = baseTubeH;
+
+    // Fit entire bottle grid + selected-tube lift headroom inside any mobile screen height/width
+    let topPad = 14;
+    if (availArenaH > 0) {
+      const liftHeadroom = Math.max(28, Math.min(36, Math.round(baseTubeH * 0.22)));
+      const neededH = numRows * baseTubeH + Math.max(0, numRows - 1) * rowGap + liftHeadroom + 8;
+      const neededW = maxInAnyRow * baseTubeW + Math.max(0, maxInAnyRow - 1) * colGap + 12;
+      const scaleH = availArenaH / neededH;
+      const scaleW = availArenaW / neededW;
+      const fitScale = Math.min(1, scaleH, scaleW);
+      if (fitScale < 1) {
+        tubeW = Math.max(26, Math.floor(baseTubeW * fitScale));
+        tubeH = Math.max(76, Math.floor(baseTubeH * fitScale));
+        rowGap = Math.max(8, Math.floor(rowGap * fitScale));
+        colGap = Math.max(6, Math.floor(colGap * fitScale));
+      }
+      const gridTotalH = numRows * tubeH + Math.max(0, numRows - 1) * rowGap;
+      const freeV = availArenaH - gridTotalH;
+      const desiredLift = Math.round(28 * Math.min(1, tubeH / 146));
+      topPad = Math.max(0, Math.min(20, Math.ceil((desiredLift + 8) - freeV / 2)));
+    }
+
+    const liftY = Math.round(-28 * Math.min(1, tubeH / 146));
+    this.hud.bottlesContainer.style.paddingTop = topPad > 0 ? `${topPad}px` : '';
+    this.hud.bottlesContainer.style.setProperty('--fit-tube-w', `${tubeW}px`);
+    this.hud.bottlesContainer.style.setProperty('--fit-tube-h', `${tubeH}px`);
+    this.hud.bottlesContainer.style.setProperty('--tube-lift', `${liftY}px`);
     this.hud.bottlesContainer.style.setProperty('--grid-col-gap', `${colGap}px`);
     this.hud.bottlesContainer.style.setProperty('--grid-row-gap', `${rowGap}px`);
 
