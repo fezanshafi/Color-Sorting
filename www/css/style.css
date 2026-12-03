@@ -1129,6 +1129,8 @@ html, body {
   transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
   will-change: transform;
   transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1871,8 +1873,11 @@ html, body {
   justify-content: center;
   z-index: 120;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.25s ease;
+  will-change: opacity;
+  transform: translateZ(0);
+  transition: opacity 0.25s ease, visibility 0s linear 0.25s;
   padding: clamp(10px, 2dvh, 20px) clamp(12px, 3.5vw, 20px);
   padding-top: max(clamp(10px, 2dvh, 20px), var(--safe-top));
   padding-bottom: max(clamp(10px, 2dvh, 20px), var(--safe-bottom));
@@ -1881,7 +1886,9 @@ html, body {
 
 .modal-overlay.active {
   opacity: 1;
+  visibility: visible;
   pointer-events: all;
+  transition: opacity 0.25s ease, visibility 0s linear 0s;
 }
 
 .modal-card-midnight {
@@ -1893,12 +1900,15 @@ html, body {
   max-width: 340px;
   text-align: center;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
-  transform: translateY(20px) scale(0.95);
+  will-change: transform, opacity;
+  transform: translate3d(0, 20px, 0) scale(0.95);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 .modal-overlay.active .modal-card-midnight {
-  transform: translateY(0) scale(1);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 /* Cohesive Dark-Navy Glassmorphism Card with Luminous Golden Hairline Border */
@@ -1927,11 +1937,11 @@ html, body {
 }
 
 .ingame-modal-card {
-  transform: translateY(-28px) scale(0.94) !important;
+  transform: translate3d(0, -28px, 0) scale(0.94) !important;
 }
 
 .modal-overlay.active .ingame-modal-card {
-  transform: translateY(0) scale(1) !important;
+  transform: translate3d(0, 0, 0) scale(1) !important;
 }
 
 .settings-header-badge {
@@ -2274,7 +2284,10 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  transform: scale(0.65) translateY(45px);
+  will-change: transform, opacity;
+  transform: translate3d(0, 45px, 0) scale(0.65);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   opacity: 0;
   transition: transform 0.42s cubic-bezier(0.175, 0.885, 0.32, 1.25), opacity 0.3s ease;
   box-sizing: border-box;
@@ -2291,7 +2304,7 @@ html, body {
 }
 
 .modal-overlay.active .win-modal-card {
-  transform: scale(1) translateY(0);
+  transform: translate3d(0, 0, 0) scale(1);
   opacity: 1;
 }
 
@@ -3240,13 +3253,18 @@ input:checked + .slider:before { transform: translateX(20px); }
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.28s ease;
+  will-change: opacity;
+  transform: translateZ(0);
+  transition: opacity 0.28s ease, visibility 0s linear 0.28s;
 }
 
 .admob-sim-overlay.active {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
+  transition: opacity 0.28s ease, visibility 0s linear 0s;
 }
 
 .admob-sim-card {
@@ -3259,6 +3277,8 @@ input:checked + .slider:before { transform: translateX(20px); }
   border: 2px solid rgba(74, 222, 128, 0.45);
   box-shadow: 0 16px 44px rgba(0, 0, 0, 0.8), 0 0 32px rgba(34, 197, 94, 0.25), inset 0 1px 2px rgba(255, 255, 255, 0.25);
   text-align: center;
+  will-change: transform, opacity;
+  transform: translateZ(0);
   animation: simCardEntrance 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -3664,5 +3684,58 @@ input:checked + .slider:before { transform: translateX(20px); }
   .loading-hero-img {
     object-fit: cover;
     object-position: center 15%;
+  }
+}
+
+/* ==========================================================================
+   MOBILE PERFORMANCE & ZERO-DELAY TOUCH OPTIMIZATIONS
+   ========================================================================== */
+button,
+[role="button"],
+.glass-milk-bottle,
+.game-act-btn-pod,
+.btn-settings-metallic,
+.coins-pill-inset,
+.btn-floating-play-gold,
+.btn-win-double-ad,
+.btn-win-action-replay,
+.btn-win-action-next,
+.btn-stuck-gold-pill,
+.btn-stuck-glass-pill,
+.btn-link-glass,
+.btn-gold-gel-close,
+.btn-name-edit-pencil,
+.btn-free-coins-ad,
+.free-coins-close-btn,
+.neon-switch {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.road-scroll-viewport .level-node-btn {
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Reduce GPU framebuffer blur pressure on touch mobile WebViews while keeping visuals identical */
+@media (pointer: coarse) {
+  .modal-overlay {
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .win-modal-card {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .admob-sim-overlay {
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  .btn-settings-metallic,
+  .coins-pill-inset,
+  .btn-stuck-glass-pill,
+  .btn-free-coins-ad {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }

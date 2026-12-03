@@ -25,6 +25,7 @@ class AmbientMagicalBackground {
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.lastTime = performance.now();
     this.isPaused = false;
+    this.rafId = null;
 
     this.init();
   }
@@ -310,7 +311,29 @@ class AmbientMagicalBackground {
 
     this._buildSprites(starColors, bubbleTints);
     this._boundAnimate = () => this.animate();
-    requestAnimationFrame(this._boundAnimate);
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          this.setPaused(true);
+        } else {
+          this.setPaused(false);
+        }
+      });
+    }
+    this.rafId = requestAnimationFrame(this._boundAnimate);
+  }
+
+  setPaused(paused) {
+    this.isPaused = Boolean(paused);
+    if (this.isPaused) {
+      if (this.rafId) {
+        cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+    } else if (!this.rafId && this._boundAnimate) {
+      this.lastTime = performance.now();
+      this.rafId = requestAnimationFrame(this._boundAnimate);
+    }
   }
 
   resize() {
@@ -327,12 +350,11 @@ class AmbientMagicalBackground {
   }
 
   animate() {
-    const now = performance.now();
-    if (this.isPaused) {
-      this.lastTime = now;
-      requestAnimationFrame(this._boundAnimate);
+    if (this.isPaused || (typeof document !== 'undefined' && document.hidden)) {
+      this.rafId = null;
       return;
     }
+    const now = performance.now();
 
     const dt = Math.min(0.05, Math.max(0, (now - this.lastTime) / 1000));
     this.lastTime = now;
@@ -415,7 +437,7 @@ class AmbientMagicalBackground {
     }
 
     ctx.globalAlpha = 1;
-    requestAnimationFrame(this._boundAnimate);
+    this.rafId = requestAnimationFrame(this._boundAnimate);
   }
 }
 

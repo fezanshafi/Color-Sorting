@@ -44,6 +44,9 @@ class ColorSortGameEngine {
     this._levelSessionToken = null;
     this._winHandledForSession = false;
     this._lastComingSoonToastAt = 0;
+    this._lastModalChangeAt = 0;
+    this._lastBottlePointerAt = 0;
+    this._lastBottlePointerIdx = -1;
 
     // DOM Elements Cache
     this.screens = {};
@@ -170,23 +173,93 @@ class ColorSortGameEngine {
     };
   }
 
+  _bindFastTap(el, handler, fastKey) {
+    if (!el || typeof handler !== 'function') return;
+    let lastFastAt = 0;
+    const isBottle = typeof fastKey === 'number';
+    const invokeFast = (e) => {
+      if (el.disabled) return;
+      const now = performance.now();
+      lastFastAt = now;
+      if (isBottle) {
+        this._lastBottlePointerAt = now;
+        this._lastBottlePointerIdx = fastKey;
+      }
+      handler(e);
+    };
+    if (typeof window !== 'undefined' && 'PointerEvent' in window) {
+      el.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        invokeFast(e);
+      }, { passive: true });
+    } else {
+      el.addEventListener('touchstart', (e) => {
+        invokeFast(e);
+      }, { passive: true });
+    }
+    el.addEventListener('click', (e) => {
+      if (el.disabled) return;
+      const now = performance.now();
+      if (now - lastFastAt < 550) return;
+      if (isBottle && this._lastBottlePointerIdx === fastKey && (now - this._lastBottlePointerAt < 550)) {
+        return;
+      }
+      handler(e);
+    });
+  }
+
+  _bindScrollSafeTap(el, handler) {
+    if (!el || typeof handler !== 'function') return;
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+    let lastFastAt = 0;
+
+    if (typeof window !== 'undefined' && 'PointerEvent' in window) {
+      el.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        startX = e.clientX;
+        startY = e.clientY;
+        tracking = true;
+      }, { passive: true });
+
+      el.addEventListener('pointercancel', () => {
+        tracking = false;
+      }, { passive: true });
+
+      el.addEventListener('pointerup', (e) => {
+        if (!tracking) return;
+        tracking = false;
+        if (Math.abs(e.clientX - startX) < 10 && Math.abs(e.clientY - startY) < 10) {
+          lastFastAt = performance.now();
+          handler(e);
+        }
+      });
+    }
+
+    el.addEventListener('click', (e) => {
+      if (performance.now() - lastFastAt < 550) return;
+      handler(e);
+    });
+  }
+
   _bindEvents() {
     // Roadmap Screen Header Settings Button
-    document.getElementById('btn-open-roadmap-settings')?.addEventListener('click', () => {
+    this._bindFastTap(document.getElementById('btn-open-roadmap-settings'), () => {
       soundEngine.playTap();
       hapticsEngine.tap();
       this.openMainSettingsModal();
     });
 
     // In-Game Top Bar Settings Button (Slide-Down Menu)
-    document.getElementById('btn-game-settings')?.addEventListener('click', () => {
+    this._bindFastTap(document.getElementById('btn-game-settings'), () => {
       soundEngine.playTap();
       hapticsEngine.tap();
       this.toggleInGameSettings();
     });
 
     // In-Game Settings: Close Button
-    document.getElementById('btn-ingame-close')?.addEventListener('click', () => {
+    this._bindFastTap(document.getElementById('btn-ingame-close'), () => {
       soundEngine.playTap();
       hapticsEngine.tap();
       this.closeInGameSettings();
@@ -194,6 +267,7 @@ class ColorSortGameEngine {
 
     // In-Game Settings: Tap Outside Backdrop to close
     document.getElementById('modal-ingame-settings')?.addEventListener('click', (e) => {
+      if (performance.now() - this._lastModalChangeAt < 400) return;
       if (e.target.id === 'modal-ingame-settings') {
         soundEngine.playTap();
         hapticsEngine.tap();
@@ -203,6 +277,7 @@ class ColorSortGameEngine {
 
     // Main Settings: Tap Outside Backdrop to close
     document.getElementById('modal-main-settings')?.addEventListener('click', (e) => {
+      if (performance.now() - this._lastModalChangeAt < 400) return;
       if (e.target.id === 'modal-main-settings') {
         soundEngine.playTap();
         hapticsEngine.tap();
@@ -211,7 +286,7 @@ class ColorSortGameEngine {
     });
 
     // In-Game Settings: Back to Map Button
-    document.getElementById('btn-ingame-leave')?.addEventListener('click', () => {
+    this._bindFastTap(document.getElementById('btn-ingame-leave'), () => {
       soundEngine.playTap();
       hapticsEngine.tap();
       this.closeInGameSettings();
@@ -274,19 +349,32 @@ class ColorSortGameEngine {
       }, { passive: true });
     }
 
+    let lastResizeW = window.innerWidth;
+    let lastResizeH = window.innerHeight;
+    let resizeRafTimer = null;
     const onViewportResize = () => {
-      this.drawRoadLightBeam();
-      if (this.currentScreen === 'GAME' && !this.isBusy && this.tubes.length > 0) {
-        this._renderBottles();
-      }
+      if (resizeRafTimer) clearTimeout(resizeRafTimer);
+      resizeRafTimer = setTimeout(() => {
+        resizeRafTimer = null;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        if (Math.abs(w - lastResizeW) < 2 && Math.abs(h - lastResizeH) < 2) return;
+        lastResizeW = w;
+        lastResizeH = h;
+        if (this.currentScreen === 'LEVELS') {
+          this.drawRoadLightBeam();
+        } else if (this.currentScreen === 'GAME' && !this.isBusy && this.tubes.length > 0) {
+          this._renderBottles();
+        }
+      }, 90);
     };
-    window.addEventListener('resize', onViewportResize);
+    window.addEventListener('resize', onViewportResize, { passive: true });
     if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', onViewportResize);
+      window.visualViewport.addEventListener('resize', onViewportResize, { passive: true });
     }
 
     // Main Settings: Close Button
-    document.getElementById('btn-close-main-settings')?.addEventListener('click', () => {
+    this._bindFastTap(document.getElementById('btn-close-main-settings'), () => {
       this._saveSettingsFromForm();
       this.closeModal(this.modals.mainSettings);
       soundEngine.playTap();
@@ -308,7 +396,7 @@ class ColorSortGameEngine {
     });
 
     // Legal & Support Buttons (Terms, Privacy, Support)
-    document.getElementById('btn-terms')?.addEventListener('click', () => {
+    this._bindFastTap(document.getElementById('btn-terms'), () => {
       soundEngine.playTap();
       hapticsEngine.tap();
       this.showLegalModal(
@@ -324,7 +412,7 @@ class ColorSortGameEngine {
       );
     });
 
-    document.getElementById('btn-privacy')?.addEventListener('click', () => {
+    this._bindFastTap(document.getElementById('btn-privacy'), () => {
       soundEngine.playTap();
       hapticsEngine.tap();
       this.showLegalModal(
@@ -360,7 +448,7 @@ class ColorSortGameEngine {
       );
     });
 
-    document.getElementById('btn-close-legal')?.addEventListener('click', () => {
+    this._bindFastTap(document.getElementById('btn-close-legal'), () => {
       soundEngine.playTap();
       hapticsEngine.tap();
       this.closeModal(this.modals.legal);
@@ -373,11 +461,11 @@ class ColorSortGameEngine {
       this.openModal(this.modals.freeCoins);
     };
 
-    document.getElementById('btn-header-coins-pill')?.addEventListener('click', openFreeCoinsDialog);
-    document.getElementById('btn-game-coins-pill')?.addEventListener('click', openFreeCoinsDialog);
+    this._bindFastTap(document.getElementById('btn-header-coins-pill'), openFreeCoinsDialog);
+    this._bindFastTap(document.getElementById('btn-game-coins-pill'), openFreeCoinsDialog);
 
     // Free Coins Modal: Close Button
-    document.getElementById('btn-close-free-coins')?.addEventListener('click', () => {
+    this._bindFastTap(document.getElementById('btn-close-free-coins'), () => {
       soundEngine.playTap();
       hapticsEngine.tap();
       this.closeModal(this.modals.freeCoins);
@@ -385,6 +473,7 @@ class ColorSortGameEngine {
 
     // Free Coins Modal: Tap Backdrop to Close
     document.getElementById('modal-free-coins')?.addEventListener('click', (e) => {
+      if (performance.now() - this._lastModalChangeAt < 400) return;
       if (e.target.id === 'modal-free-coins') {
         soundEngine.playTap();
         hapticsEngine.tap();
@@ -393,7 +482,7 @@ class ColorSortGameEngine {
     });
 
     // Free Coins Modal: Watch Ad Button -> awards +50 coins
-    document.getElementById('btn-watch-ad-free-coins')?.addEventListener('click', () => {
+    this._bindFastTap(document.getElementById('btn-watch-ad-free-coins'), () => {
       soundEngine.playTap();
       hapticsEngine.tap();
       if (!adManager) return;
@@ -408,7 +497,7 @@ class ColorSortGameEngine {
     });
 
     // Floating Play Button on Levels Screen
-    document.getElementById('btn-floating-play-level')?.addEventListener('click', () => {
+    this._bindFastTap(document.getElementById('btn-floating-play-level'), () => {
       soundEngine.playTap();
       hapticsEngine.tap();
       const targetLvl = storageManager.getLevel();
@@ -416,21 +505,21 @@ class ColorSortGameEngine {
     });
 
     // In-Game Bottom Action Buttons (Replay, Hint, + Tube)
-    this.hud.btnRestart?.addEventListener('click', () => {
+    this._bindFastTap(this.hud.btnRestart, () => {
       if (this.isInGameSettingsOpen()) return;
       this.restartLevel();
     });
-    this.hud.btnHint?.addEventListener('click', () => {
+    this._bindFastTap(this.hud.btnHint, () => {
       if (this.isInGameSettingsOpen()) return;
       this.triggerHint();
     });
-    this.hud.btnExtraTube?.addEventListener('click', () => {
+    this._bindFastTap(this.hud.btnExtraTube, () => {
       if (this.isInGameSettingsOpen()) return;
       this.addExtraTube();
     });
 
     // Win Modal Action Buttons (Single Row: Replay & Next Level)
-    document.getElementById('btn-win-next')?.addEventListener('click', () => {
+    this._bindFastTap(document.getElementById('btn-win-next'), () => {
       this.closeModal(this.modals.win);
       this.stopConfetti();
       soundEngine.playTap();
@@ -439,7 +528,7 @@ class ColorSortGameEngine {
       this.playLevel(nextLvl);
     });
 
-    document.getElementById('btn-win-replay')?.addEventListener('click', () => {
+    this._bindFastTap(document.getElementById('btn-win-replay'), () => {
       this.closeModal(this.modals.win);
       this.stopConfetti();
       soundEngine.playTap();
@@ -448,24 +537,24 @@ class ColorSortGameEngine {
     });
 
     // Watch Ad to Double Coins (2X) Button
-    document.getElementById('btn-win-double-ad')?.addEventListener('click', () => {
+    this._bindFastTap(document.getElementById('btn-win-double-ad'), () => {
       if (this.hasClaimed2X) return;
       this.claimDoubleCoinsReward();
     });
 
     // Stuck Modal Buttons
-    document.getElementById('btn-stuck-add-tube')?.addEventListener('click', () => {
+    this._bindFastTap(document.getElementById('btn-stuck-add-tube'), () => {
       this.closeModal(this.modals.stuck);
       this.addExtraTube(true);
     });
 
-    document.getElementById('btn-stuck-restart')?.addEventListener('click', () => {
+    this._bindFastTap(document.getElementById('btn-stuck-restart'), () => {
       this.closeModal(this.modals.stuck);
       this.restartLevel();
     });
 
     // First-Launch Notification Permission Modal
-    document.getElementById('btn-notif-allow')?.addEventListener('click', async () => {
+    this._bindFastTap(document.getElementById('btn-notif-allow'), async () => {
       soundEngine.playTap();
       hapticsEngine.tap();
       this.closeModal(this.modals.notificationsPrompt);
@@ -474,7 +563,7 @@ class ColorSortGameEngine {
       }
     });
 
-    document.getElementById('btn-notif-not-now')?.addEventListener('click', () => {
+    this._bindFastTap(document.getElementById('btn-notif-not-now'), () => {
       soundEngine.playTap();
       hapticsEngine.tap();
       this.closeModal(this.modals.notificationsPrompt);
@@ -638,7 +727,7 @@ class ColorSortGameEngine {
           btn.appendChild(starsRow);
         }
 
-        btn.addEventListener('click', () => {
+        this._bindScrollSafeTap(btn, () => {
           soundEngine.playTap();
           hapticsEngine.tap();
           this.playLevel(lvl);
@@ -666,7 +755,7 @@ class ColorSortGameEngine {
       </svg>
     `;
 
-    csBtn.addEventListener('click', () => {
+    this._bindScrollSafeTap(csBtn, () => {
       if (soundEngine) soundEngine.playError();
       if (hapticsEngine) hapticsEngine.tap();
       csBtn.classList.remove('node-shake');
@@ -1028,7 +1117,7 @@ class ColorSortGameEngine {
     });
 
     bottle.appendChild(body);
-    bottle.addEventListener('click', () => this.handleBottleClick(index));
+    this._bindFastTap(bottle, () => this.handleBottleClick(index), index);
     return bottle;
   }
 
@@ -2685,11 +2774,17 @@ class ColorSortGameEngine {
   }
 
   openModal(modal) {
-    if (modal) modal.classList.add('active');
+    if (modal) {
+      this._lastModalChangeAt = performance.now();
+      modal.classList.add('active');
+    }
   }
 
   closeModal(modal) {
-    if (modal) modal.classList.remove('active');
+    if (modal) {
+      this._lastModalChangeAt = performance.now();
+      modal.classList.remove('active');
+    }
   }
 
   // ================= 8. Confetti Particles =================
