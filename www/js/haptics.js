@@ -1,3 +1,6 @@
+(function (reg) {
+  'use strict';
+
 /**
  * Haptics Manager - Capacitor Native Haptics with Web Vibration API Fallback
  */
@@ -71,5 +74,6 @@ class HapticsEngine {
   }
 }
 
-window.hapticsEngine = new HapticsEngine();
+  if (reg) reg.hapticsEngine = new HapticsEngine();
+})(typeof __csmReg !== 'undefined' ? __csmReg : window.__csmReg);
 

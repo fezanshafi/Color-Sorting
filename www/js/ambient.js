@@ -1,3 +1,6 @@
+(function (reg) {
+  'use strict';
+
 /**
  * Color Sort Master: Ambient Falling Background Engine
  * Renders atmospheric chromatic nebulas, tumbling empty glass test tubes,
@@ -418,6 +421,8 @@ class AmbientMagicalBackground {
 
 // Automatically start when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
-  window.ambientBackground = new AmbientMagicalBackground('ambient-magical-canvas');
+  const bg = new AmbientMagicalBackground('ambient-magical-canvas');
+  if (reg) reg.ambientBackground = bg;
 });
+})(typeof __csmReg !== 'undefined' ? __csmReg : window.__csmReg);
 

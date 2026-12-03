@@ -1,3 +1,6 @@
+(function (reg) {
+  'use strict';
+
 /**
  * Audio Engine - Soothing Ambient Music Box BGM & Satisfying ASMR Water Sound FX
  * 100% Offline, Pure Web Audio API Synthesis
@@ -21,8 +24,12 @@ class SoundEngine {
         this._generateSoftNoiseBuffer();
       }
     }
+    if (this.ctx && !this.noiseBuffer) {
+      this._generateSoftNoiseBuffer();
+    }
     if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume();
+      const p = this.ctx.resume();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
     }
   }
 
@@ -344,7 +351,7 @@ class SoundEngine {
     this.init();
     if (!this.ctx) return;
 
-    const t = this.ctx.currentTime;
+    const t = this.ctx.currentTime + 0.005;
     const dur = Math.max(0.18, riseDur);
     const startFreq = 520 + Math.random() * 140;
     const endFreq = 1650 + Math.random() * 350;
@@ -395,7 +402,7 @@ class SoundEngine {
     this.init();
     if (!this.ctx) return;
 
-    const t = this.ctx.currentTime;
+    const t = this.ctx.currentTime + 0.005;
     const scale = Math.max(0.55, Math.min(1.25, intensity));
     const pitchJitter = Math.random() * 14 - 7;
 
@@ -717,4 +724,5 @@ class SoundEngine {
   }
 }
 
-window.soundEngine = new SoundEngine();
+  if (reg) reg.soundEngine = new SoundEngine();
+})(typeof __csmReg !== 'undefined' ? __csmReg : window.__csmReg);

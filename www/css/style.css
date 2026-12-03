@@ -961,6 +961,24 @@ html, body {
   line-height: 1;
 }
 
+.level-node-btn.coming-soon-node {
+  cursor: pointer;
+}
+
+.coming-soon-lock-svg {
+  width: 34px;
+  height: 34px;
+  color: #94a3b8;
+  opacity: 0.85;
+  display: block;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+}
+
+.level-node-btn.node-shake {
+  animation: shakeBottle 0.38s ease-in-out;
+}
+
 .node-num {
   font-size: 1.4rem;
   font-weight: 900;
@@ -1698,8 +1716,6 @@ html, body {
 
 .liquid-surface-meniscus.rippling {
   animation: surfaceMeniscusRipple 0.22s infinite ease-in-out;
-}
-  100% { transform: translate(0, -22px) scale(0.3); opacity: 0; }
 }
 
 @keyframes splashDropJump4 {
@@ -3419,6 +3435,37 @@ input:checked + .slider:before { transform: translateX(20px); }
 .admob-toast-text {
   font-family: inherit;
   letter-spacing: 0.2px;
+}
+
+.admob-toast-pill.road-toast-pill {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 41, 59, 0.96) 100%);
+  border: 1.5px solid rgba(255, 215, 0, 0.55);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 16px rgba(255, 215, 0, 0.25);
+}
+
+.notif-prompt-card {
+  max-width: 332px;
+  width: 90%;
+}
+
+.notif-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.notif-actions-row .notif-btn-secondary,
+.notif-actions-row .notif-btn-primary {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  font-size: 0.96rem;
+  font-weight: 800;
+  justify-content: center;
 }
 
 

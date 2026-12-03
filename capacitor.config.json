@@ -1,8 +1,17 @@
 {
   "appId": "com.colorsort.puzzle",
   "appName": "Color Sort Master",
-  "webDir": "www",
+  "webDir": "dist",
   "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
   "plugins": {
     "SplashScreen": {
       "launchShowDuration": 1500,
@@ -14,7 +23,10 @@
     "StatusBar": {
       "style": "DARK",
       "backgroundColor": "#181e2b"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_icon_config_sample",
+      "iconColor": "#FFD700"
     }
   }
 }
-

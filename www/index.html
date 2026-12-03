@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0a0f1d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -993,6 +994,41 @@
         </button>
       </div>
     </div>
+
+    <!-- ==========================================
+         MODAL: First-Launch Notification Permission Prompt
+         ========================================== -->
+    <div id="modal-notifications-prompt" class="modal-overlay">
+      <div class="modal-card-midnight double-gold-card stuck-modal-card notif-prompt-card">
+        <div class="stuck-hero-badge">
+          <div class="stuck-badge-halo"></div>
+          <svg viewBox="0 0 64 64" class="stuck-badge-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="notif-bell-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="50%" stop-color="#facc15"/>
+                <stop offset="100%" stop-color="#f59e0b"/>
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="28" fill="#131e33" stroke="#ffd54f" stroke-width="2.5"/>
+            <path d="M32 15a2.5 2.5 0 0 1 2.5 2.5v1.35A10.5 10.5 0 0 1 42.5 29v7.2l2.6 3.4a1.2 1.2 0 0 1-.95 1.9H19.85a1.2 1.2 0 0 1-.95-1.9l2.6-3.4V29a10.5 10.5 0 0 1 8-10.15V17.5A2.5 2.5 0 0 1 32 15Z" fill="url(#notif-bell-grad)" stroke="#78350f" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M27.5 43.2a4.8 4.8 0 0 0 9 0" fill="#fde047" stroke="#78350f" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <h2 class="stuck-modal-title">Turn On Notifications</h2>
+        <p class="stuck-modal-sub">Get timely streak reminders and level challenges so you never lose your progress.</p>
+
+        <div class="notif-actions-row">
+          <button id="btn-notif-not-now" class="btn-stuck-glass-pill notif-btn-secondary" title="Not Now">
+            <span>Not Now</span>
+          </button>
+          <button id="btn-notif-allow" class="btn-stuck-gold-pill notif-btn-primary" title="Allow notifications">
+            <span>Allow</span>
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Scripts loaded in dependency order -->
@@ -1002,6 +1038,7 @@
   <script src="./js/levels.js"></script>
   <script src="./js/ambient.js"></script>
   <script src="./js/ads.js"></script>
+  <script src="./js/notifications.js"></script>
   <script src="./js/game.js"></script>
 </body>
 </html>

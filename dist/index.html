@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0f1d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Color Sort Master: Tube Puzzle</title>
+  <link rel="stylesheet" crossorigin href="./assets/index-CMr0y7Ov.css">
+</head>
+<body>
+  <!-- Global SVG Gradients for Coins, Gears & Radiant Road Light Beam -->
+  <svg style="position: absolute; width: 0; height: 0; overflow: hidden;" aria-hidden="true">
+    <defs>
+      <!-- 3D Radial Golden Coin Gradients (Deep Lustrous Gold) -->
+      <radialGradient id="coin-gold-radial" cx="36%" cy="30%" r="68%">
+        <stop offset="0%" stop-color="#fffbeb"/>
+        <stop offset="25%" stop-color="#fde047"/>
+        <stop offset="65%" stop-color="#f59e0b"/>
+        <stop offset="100%" stop-color="#b45309"/>
+      </radialGradient>
+      <linearGradient id="coin-rim-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fffde7"/>
+        <stop offset="25%" stop-color="#fde047"/>
+        <stop offset="60%" stop-color="#f59e0b"/>
+        <stop offset="85%" stop-color="#d97706"/>
+        <stop offset="100%" stop-color="#78350f"/>
+      </linearGradient>
+      <radialGradient id="coin-gold-face-radial" cx="36%" cy="30%" r="68%">
+        <stop offset="0%" stop-color="#fffbeb"/>
+        <stop offset="25%" stop-color="#fde047"/>
+        <stop offset="65%" stop-color="#f59e0b"/>
+        <stop offset="100%" stop-color="#b45309"/>
+      </radialGradient>
+      <linearGradient id="coin-gold-rim-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fffde7"/>
+        <stop offset="25%" stop-color="#fde047"/>
+        <stop offset="60%" stop-color="#f59e0b"/>
+        <stop offset="85%" stop-color="#d97706"/>
+        <stop offset="100%" stop-color="#78350f"/>
+      </linearGradient>
+
+      <!-- 3D Metallic Gear & Chrome Bezel Gradients (Matching Image 2 Reference) -->
+      <linearGradient id="chrome-bezel-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="28%" stop-color="#e2e8f0"/>
+        <stop offset="65%" stop-color="#94a3b8"/>
+        <stop offset="100%" stop-color="#475569"/>
+      </linearGradient>
+      <linearGradient id="chrome-rim-highlight" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+        <stop offset="50%" stop-color="#cbd5e1" stop-opacity="0.3"/>
+        <stop offset="100%" stop-color="#1e293b" stop-opacity="0.85"/>
+      </linearGradient>
+      <linearGradient id="gear-metallic-face" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#f8fafc"/>
+        <stop offset="35%" stop-color="#cbd5e1"/>
+        <stop offset="70%" stop-color="#64748b"/>
+        <stop offset="100%" stop-color="#475569"/>
+      </linearGradient>
+      <linearGradient id="metal-gear-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="35%" stop-color="#cbd5e1"/>
+        <stop offset="75%" stop-color="#64748b"/>
+        <stop offset="100%" stop-color="#334155"/>
+      </linearGradient>
+
+      <!-- Bottom Action Bar Icon Gradients (Matching Image 1 Reference) -->
+      <linearGradient id="neon-cyan-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#e0f7fa"/>
+        <stop offset="35%" stop-color="#00f0ff"/>
+        <stop offset="100%" stop-color="#00b4d8"/>
+      </linearGradient>
+      <radialGradient id="bulb-glass-glow" cx="45%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="25%" stop-color="#fff59d"/>
+        <stop offset="60%" stop-color="#ffb300"/>
+        <stop offset="100%" stop-color="#ea580c"/>
+      </radialGradient>
+      <linearGradient id="vial-mint-liquid" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#00f5d4"/>
+        <stop offset="50%" stop-color="#10b981"/>
+        <stop offset="100%" stop-color="#047857"/>
+      </linearGradient>
+      <linearGradient id="vial-glass-body" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="rgba(255,255,255,0.4)"/>
+        <stop offset="25%" stop-color="rgba(255,255,255,0.08)"/>
+        <stop offset="75%" stop-color="rgba(255,255,255,0.05)"/>
+        <stop offset="100%" stop-color="rgba(255,255,255,0.3)"/>
+      </linearGradient>
+
+      <!-- Celestial Moon Glow Gradient -->
+      <linearGradient id="moon-gold-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="45%" stop-color="#fff59d"/>
+        <stop offset="100%" stop-color="#ffd700"/>
+      </linearGradient>
+
+      <!-- Radiant Roadmap Light Beam Gradient -->
+      <linearGradient id="golden-road-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#00f2fe"/>
+        <stop offset="40%" stop-color="#ffd700"/>
+        <stop offset="100%" stop-color="#ff9100"/>
+      </linearGradient>
+
+      <!-- 3D Gold Coin Radial & Linear Gradients -->
+      <linearGradient id="gold-coin-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fff9c4"/>
+        <stop offset="35%" stop-color="#ffd54f"/>
+        <stop offset="75%" stop-color="#f59e0b"/>
+        <stop offset="100%" stop-color="#b45309"/>
+      </linearGradient>
+
+      <!-- Clean 3D Metallic Embossed-Star Gold Coin (Sharp Contrast, No Harsh Glare) -->
+      <linearGradient id="coin3d-outer-bevel" x1="15%" y1="0%" x2="85%" y2="100%">
+        <stop offset="0%" stop-color="#fef08a"/>
+        <stop offset="22%" stop-color="#facc15"/>
+        <stop offset="56%" stop-color="#d97706"/>
+        <stop offset="86%" stop-color="#92400e"/>
+        <stop offset="100%" stop-color="#5c2808"/>
+      </linearGradient>
+      <radialGradient id="coin3d-well-radial" cx="38%" cy="34%" r="68%">
+        <stop offset="0%" stop-color="#eab308"/>
+        <stop offset="48%" stop-color="#ca8a04"/>
+        <stop offset="82%" stop-color="#a16207"/>
+        <stop offset="100%" stop-color="#713f12"/>
+      </radialGradient>
+      <linearGradient id="coin3d-brushed-sheen" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fffef0" stop-opacity="0.22"/>
+        <stop offset="38%" stop-color="#fef08a" stop-opacity="0.06"/>
+        <stop offset="65%" stop-color="#000000" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#451a03" stop-opacity="0.16"/>
+      </linearGradient>
+      <linearGradient id="coin3d-star-top" x1="20%" y1="0%" x2="80%" y2="100%">
+        <stop offset="0%" stop-color="#fffef0"/>
+        <stop offset="32%" stop-color="#fde047"/>
+        <stop offset="78%" stop-color="#f59e0b"/>
+        <stop offset="100%" stop-color="#b45309"/>
+      </linearGradient>
+      <filter id="coin3d-warm-shadow" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="0" dy="1.5" stdDeviation="1.6" flood-color="#78350f" flood-opacity="0.55"/>
+      </filter>
+
+      <!-- Sharp Metallic 3D Cogwheel Gradients -->
+      <linearGradient id="gear3d-bezel-rim" x1="15%" y1="0%" x2="85%" y2="100%">
+        <stop offset="0%" stop-color="#fffbeb"/>
+        <stop offset="25%" stop-color="#e2e8f0"/>
+        <stop offset="60%" stop-color="#94a3b8"/>
+        <stop offset="100%" stop-color="#334155"/>
+      </linearGradient>
+      <linearGradient id="gear3d-metal-face" x1="18%" y1="0%" x2="82%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="26%" stop-color="#e2e8f0"/>
+        <stop offset="58%" stop-color="#94a3b8"/>
+        <stop offset="100%" stop-color="#475569"/>
+      </linearGradient>
+      <radialGradient id="gear3d-axle" cx="40%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#1e293b"/>
+        <stop offset="100%" stop-color="#090e1a"/>
+      </radialGradient>
+      <filter id="gear3d-shadow" x="-25%" y="-25%" width="150%" height="150%">
+        <feDropShadow dx="0" dy="1.8" stdDeviation="1.8" flood-color="#000000" flood-opacity="0.65"/>
+      </filter>
+
+      <!-- 3D Glossy Golden Victory Star Gradients -->
+      <linearGradient id="vstar-gold-face" x1="20%" y1="0%" x2="80%" y2="100%">
+        <stop offset="0%" stop-color="#fffef0"/>
+        <stop offset="22%" stop-color="#fde047"/>
+        <stop offset="60%" stop-color="#f59e0b"/>
+        <stop offset="100%" stop-color="#b45309"/>
+      </linearGradient>
+      <linearGradient id="vstar-gold-hi" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+        <stop offset="55%" stop-color="#fef08a" stop-opacity="0.35"/>
+        <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+      </linearGradient>
+
+      <!-- Luminous Glass-Botanical Side Frame Gradients -->
+      <linearGradient id="botanical-petal-glass" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="rgba(255, 255, 255, 0.24)"/>
+        <stop offset="45%" stop-color="rgba(56, 189, 248, 0.14)"/>
+        <stop offset="100%" stop-color="rgba(255, 215, 0, 0.08)"/>
+      </linearGradient>
+      <linearGradient id="botanical-leaf-glass" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="rgba(52, 211, 153, 0.20)"/>
+        <stop offset="55%" stop-color="rgba(0, 242, 254, 0.10)"/>
+        <stop offset="100%" stop-color="rgba(255, 215, 0, 0.06)"/>
+      </linearGradient>
+      <linearGradient id="botanical-rim-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="rgba(254, 240, 138, 0.72)"/>
+        <stop offset="50%" stop-color="rgba(103, 232, 249, 0.45)"/>
+        <stop offset="100%" stop-color="rgba(245, 158, 11, 0.35)"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div id="app-container">
+    <!-- Ambient Magical Falling Background Canvas (Matching Image 3: Falling Tubes, Bubbles, Stars & Nebulas) -->
+    <canvas id="ambient-magical-canvas" class="ambient-magical-canvas"></canvas>
+    <!-- Full-Viewport Fireworks & Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Ambient Floating Particle Glow Background with Chand & Taaray -->
+    <div class="ambient-glow-layer">
+      <div class="ambient-orb orb-1"></div>
+      <div class="ambient-orb orb-2"></div>
+
+      <!-- Luminous Crescent Moon (Chand 🌙) with Radiant Halo -->
+      <div class="celestial-crescent-moon">
+        <div class="moon-halo"></div>
+        <svg viewBox="0 0 40 40" class="moon-svg">
+          <path d="M22,4 C13.16,4 6,11.16 6,20 C6,28.84 13.16,36 22,36 C24.63,36 27.1,35.37 29.3,34.25 C20.8,32.4 14.5,24.9 14.5,16 C14.5,10.6 17.2,5.8 21.4,3 C21.6,3 21.8,4 22,4 Z" fill="url(#moon-gold-grad)"/>
+        </svg>
+      </div>
+
+      <!-- Twinkling Celestial Stars & Constellations across Roadmap Sky (Taaray ✨ ★ ✦) -->
+      <div class="celestial-star" style="top: 4%; left: 18%;">✦</div>
+      <div class="celestial-star sparkle-cross" style="top: 7%; right: 28%;">✨</div>
+      <div class="celestial-star blue-star" style="top: 11%; left: 8%;">★</div>
+      <div class="celestial-star sparkle-cross" style="top: 15%; right: 14%;">✨</div>
+      <div class="celestial-star gold-star" style="top: 19%; left: 32%;">✦</div>
+      <div class="celestial-star blue-star" style="top: 24%; left: 12%;">★</div>
+      <div class="celestial-star sparkle-cross" style="top: 29%; right: 18%;">✨</div>
+      <div class="celestial-star gold-star" style="top: 34%; right: 8%;">✦</div>
+      <div class="celestial-star sparkle-cross" style="top: 39%; left: 22%;">★</div>
+      <div class="celestial-star blue-star" style="top: 44%; right: 26%;">✦</div>
+      <div class="celestial-star gold-star" style="top: 49%; left: 14%;">✨</div>
+      <div class="celestial-star sparkle-cross" style="top: 54%; right: 12%;">★</div>
+      <div class="celestial-star blue-star" style="top: 60%; left: 6%;">✦</div>
+      <div class="celestial-star gold-star" style="top: 66%; right: 22%;">✨</div>
+      <div class="celestial-star sparkle-cross" style="top: 71%; left: 28%;">★</div>
+      <div class="celestial-star blue-star" style="top: 76%; right: 10%;">✦</div>
+      <div class="celestial-star gold-star" style="top: 81%; left: 16%;">✨</div>
+      <div class="celestial-star sparkle-cross" style="top: 86%; right: 25%;">★</div>
+      <div class="celestial-star blue-star" style="top: 91%; left: 10%;">✦</div>
+      <div class="celestial-star gold-star" style="top: 95%; right: 15%;">✨</div>
+    </div>
+
+    <!-- Delicate Semi-Translucent Luminous Glass-Botanical Side Frames -->
+    <div class="side-botanical-frames" aria-hidden="true">
+      <!-- Left Upper & Lower Botanical Accents -->
+      <svg class="botanical-ornament botanical-left-top" viewBox="0 0 70 190">
+        <path d="M 4 12 C 18 52, 22 98, 8 176" fill="none" stroke="url(#botanical-rim-gold)" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M 10 38 C 28 24, 50 28, 52 44 C 38 56, 18 52, 10 38 Z" fill="url(#botanical-leaf-glass)" stroke="url(#botanical-rim-gold)" stroke-width="1.1"/>
+        <path d="M 12 39 C 26 36, 38 38, 47 43" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="0.7"/>
+        <!-- Luminous Translucent Glass Blossom -->
+        <g transform="translate(26, 86)">
+          <path d="M 0 -2 C -12 -18, 2 -28, 8 -14 C 12 -4, 4 0, 0 -2 Z" fill="url(#botanical-petal-glass)" stroke="url(#botanical-rim-gold)" stroke-width="1"/>
+          <path d="M 2 0 C 18 -12, 28 2, 14 10 C 6 14, 0 6, 2 0 Z" fill="url(#botanical-petal-glass)" stroke="url(#botanical-rim-gold)" stroke-width="1"/>
+          <path d="M 0 3 C 12 20, -2 28, -9 15 C -12 7, -4 2, 0 3 Z" fill="url(#botanical-petal-glass)" stroke="url(#botanical-rim-gold)" stroke-width="1"/>
+          <path d="M -2 0 C -18 8, -22 -10, -8 -12 C -2 -12, 0 -4, -2 0 Z" fill="url(#botanical-petal-glass)" stroke="url(#botanical-rim-gold)" stroke-width="1"/>
+          <circle cx="0" cy="0" r="3.4" fill="#fde047" opacity="0.85"/>
+          <circle cx="0" cy="0" r="6" fill="rgba(250, 204, 21, 0.25)"/>
+        </g>
+        <path d="M 14 128 C 30 116, 46 122, 44 136 C 32 146, 18 140, 14 128 Z" fill="url(#botanical-leaf-glass)" stroke="url(#botanical-rim-gold)" stroke-width="1"/>
+        <circle cx="48" cy="64" r="1.8" fill="#67e8f9" opacity="0.75"/>
+        <circle cx="34" cy="154" r="1.5" fill="#fde047" opacity="0.7"/>
+      </svg>
+
+      <svg class="botanical-ornament botanical-left-bottom" viewBox="0 0 64 150">
+        <path d="M 4 142 C 16 105, 18 66, 8 18" fill="none" stroke="url(#botanical-rim-gold)" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M 12 92 C 28 78, 44 84, 42 98 C 30 108, 16 102, 12 92 Z" fill="url(#botanical-leaf-glass)" stroke="url(#botanical-rim-gold)" stroke-width="1"/>
+        <path d="M 10 48 C 24 32, 38 34, 36 48 C 26 58, 14 54, 10 48 Z" fill="url(#botanical-petal-glass)" stroke="url(#botanical-rim-gold)" stroke-width="1"/>
+        <circle cx="44" cy="68" r="1.6" fill="#fde047" opacity="0.65"/>
+      </svg>
+
+      <!-- Right Upper & Lower Botanical Accents -->
+      <svg class="botanical-ornament botanical-right-top" viewBox="0 0 70 190">
+        <path d="M 66 12 C 52 52, 48 98, 62 176" fill="none" stroke="url(#botanical-rim-gold)" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M 60 38 C 42 24, 20 28, 18 44 C 32 56, 52 52, 60 38 Z" fill="url(#botanical-leaf-glass)" stroke="url(#botanical-rim-gold)" stroke-width="1.1"/>
+        <path d="M 58 39 C 44 36, 32 38, 23 43" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="0.7"/>
+        <g transform="translate(44, 86)">
+          <path d="M 0 -2 C 12 -18, -2 -28, -8 -14 C -12 -4, -4 0, 0 -2 Z" fill="url(#botanical-petal-glass)" stroke="url(#botanical-rim-gold)" stroke-width="1"/>
+          <path d="M -2 0 C -18 -12, -28 2, -14 10 C -6 14, 0 6, -2 0 Z" fill="url(#botanical-petal-glass)" stroke="url(#botanical-rim-gold)" stroke-width="1"/>
+          <path d="M 0 3 C -12 20, 2 28, 9 15 C 12 7, 4 2, 0 3 Z" fill="url(#botanical-petal-glass)" stroke="url(#botanical-rim-gold)" stroke-width="1"/>
+          <path d="M 2 0 C 18 8, 22 -10, 8 -12 C 2 -12, 0 -4, 2 0 Z" fill="url(#botanical-petal-glass)" stroke="url(#botanical-rim-gold)" stroke-width="1"/>
+          <circle cx="0" cy="0" r="3.4" fill="#fde047" opacity="0.85"/>
+          <circle cx="0" cy="0" r="6" fill="rgba(103, 232, 249, 0.25)"/>
+        </g>
+        <path d="M 56 128 C 40 116, 24 122, 26 136 C 38 146, 52 140, 56 128 Z" fill="url(#botanical-leaf-glass)" stroke="url(#botanical-rim-gold)" stroke-width="1"/>
+        <circle cx="22" cy="64" r="1.8" fill="#67e8f9" opacity="0.75"/>
+        <circle cx="36" cy="154" r="1.5" fill="#fde047" opacity="0.7"/>
+      </svg>
+
+      <svg class="botanical-ornament botanical-right-bottom" viewBox="0 0 64 150">
+        <path d="M 60 142 C 48 105, 46 66, 56 18" fill="none" stroke="url(#botanical-rim-gold)" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M 52 92 C 36 78, 20 84, 22 98 C 34 108, 48 102, 52 92 Z" fill="url(#botanical-leaf-glass)" stroke="url(#botanical-rim-gold)" stroke-width="1"/>
+        <path d="M 54 48 C 40 32, 26 34, 28 48 C 38 58, 50 54, 54 48 Z" fill="url(#botanical-petal-glass)" stroke="url(#botanical-rim-gold)" stroke-width="1"/>
+        <circle cx="20" cy="68" r="1.6" fill="#fde047" opacity="0.65"/>
+      </svg>
+    </div>
+
+    <!-- ==========================================
+         SCREEN 0: Initial Splash / Loading Screen
+         ========================================== -->
+    <section id="screen-loading" class="loading-screen active" aria-label="Loading">
+      <div class="loading-art-wrap">
+        <img src="./assets/loading-hero-rq-pE74I.jpg" alt="Color Sort Master: Tube Puzzle" class="loading-hero-img" />
+        <span class="loading-twinkle t1"></span>
+        <span class="loading-twinkle t2"></span>
+        <span class="loading-twinkle t3"></span>
+        <span class="loading-twinkle t4"></span>
+      </div>
+
+      <div class="loading-footer-panel">
+        <div class="loading-title-label">LOADING...</div>
+        <div class="loading-tube-outer" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="loading-progressbar">
+          <div class="loading-tube-track">
+            <div class="loading-tube-fill" id="loading-progress-fill">
+              <span class="loading-tube-bubbles"></span>
+              <span class="loading-tube-sparkle s1"></span>
+              <span class="loading-tube-sparkle s2"></span>
+              <span class="loading-tube-sparkle s3"></span>
+            </div>
+            <div class="loading-tube-glass-shine"></div>
+          </div>
+        </div>
+        <div class="loading-sub-label" id="loading-status-text">Readying the tubes...</div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SCREEN 1: Candy Crush Winding Road Map (25 Levels)
+         ========================================== -->
+    <section id="screen-levels" class="screen">
+      <!-- Roadmap Header: Logo + Title + Inset Coin Capsule & 3D Metallic Gear -->
+      <header class="roadmap-header">
+        <div class="brand-badge">
+          <!-- Game Logo Image (From uploaded user asset) -->
+          <img src="./assets/logo-CqqiOMDR.jpg" alt="Game Logo" class="brand-game-logo-img" />
+
+          <div class="brand-name-wrap">
+            <span class="brand-title-gold">Color Sort Master</span>
+            <span class="brand-sub-white">TUBE PUZZLE</span>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <!-- 3D Coin Inset Capsule with Glossy Emerald-Gold (+) Badge -->
+          <div id="btn-header-coins-pill" class="coins-pill-inset coins-pill-interactive" title="Tap to get +50 Free Coins" role="button" tabindex="0">
+            <div class="coin-3d-icon">
+              <svg viewBox="0 0 38 38" class="coin-svg-3d">
+                <g filter="url(#coin3d-warm-shadow)">
+                  <circle cx="19" cy="19" r="17" fill="url(#coin3d-outer-bevel)"/>
+                  <circle cx="19" cy="19" r="16.2" fill="none" stroke="#fef08a" stroke-width="0.7" opacity="0.75"/>
+                  <circle cx="19" cy="19" r="13.4" fill="#6b3410"/>
+                  <circle cx="19" cy="19" r="12.5" fill="url(#coin3d-well-radial)" stroke="#78350f" stroke-width="0.5"/>
+                  <circle cx="19" cy="19" r="10.8" fill="none" stroke="#fde047" stroke-width="0.65" stroke-dasharray="1.2 2.2" opacity="0.62"/>
+                  <circle cx="19" cy="19" r="16.5" fill="url(#coin3d-brushed-sheen)"/>
+                  <polygon points="19,10.7 21.3,16.1 27.1,16.6 22.6,20.4 24.0,26.1 19,23.0 14.0,26.1 15.4,20.4 10.9,16.6 16.7,16.1" fill="#5c2808" transform="translate(0, 1.05)" opacity="0.85"/>
+                  <polygon points="19,10.7 21.3,16.1 27.1,16.6 22.6,20.4 24.0,26.1 19,23.0 14.0,26.1 15.4,20.4 10.9,16.6 16.7,16.1" fill="url(#coin3d-star-top)" stroke="#92400e" stroke-width="0.55" stroke-linejoin="round"/>
+                </g>
+              </svg>
+            </div>
+            <span id="header-coins-text" class="coin-amount-bold">1,800</span>
+            <div class="coin-plus-badge" title="Watch Ad for +50 Free Coins">
+              <svg viewBox="0 0 16 16" class="coin-plus-svg" aria-hidden="true">
+                <path d="M8 3.2V12.8M3.2 8H12.8" stroke="#064e3b" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M8 3.2V12.8M3.2 8H12.8" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Frosted Dark-Navy Glass Settings Button with Sharp Metallic 3D Cogwheel -->
+          <button id="btn-open-roadmap-settings" class="btn-settings-metallic" title="Settings" aria-label="Settings">
+            <svg viewBox="0 0 44 44" class="gear-3d-svg">
+              <circle cx="22" cy="22" r="20" fill="none" stroke="url(#gear3d-bezel-rim)" stroke-width="1.6" opacity="0.9"/>
+              <g filter="url(#gear3d-shadow)">
+                <path d="M 19.6 12.1 L 19.9 7.4 L 24.1 7.4 L 24.4 12.1 L 27.3 13.3 L 30.8 10.0 L 33.9 13.1 L 30.6 16.6 L 31.8 19.5 L 36.6 19.8 L 36.6 24.2 L 31.8 24.5 L 30.6 27.4 L 33.9 30.9 L 30.8 34.0 L 27.3 30.7 L 24.4 31.9 L 24.1 36.6 L 19.9 36.6 L 19.6 31.9 L 16.7 30.7 L 13.2 34.0 L 10.1 30.9 L 13.4 27.4 L 12.2 24.5 L 7.4 24.2 L 7.4 19.8 L 12.2 19.5 L 13.4 16.6 L 10.1 13.1 L 13.2 10.0 L 16.7 13.3 Z" fill="url(#gear3d-metal-face)" stroke="#475569" stroke-width="0.7" stroke-linejoin="round"/>
+                <circle cx="22" cy="22" r="9.4" fill="none" stroke="#ffffff" stroke-width="0.9" opacity="0.78"/>
+                <circle cx="22" cy="22" r="5.2" fill="url(#gear3d-axle)" stroke="#94a3b8" stroke-width="1.2"/>
+                <circle cx="22" cy="22" r="2.1" fill="#fde047" opacity="0.88"/>
+              </g>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Roadmap (Scrollbar Completely Removed) -->
+      <div id="road-scroll-viewport" class="road-scroll-viewport">
+        <!-- SVG Continuous Glowing Light Ribbon connecting all 25 levels -->
+        <svg id="road-svg-canvas" class="road-svg-canvas">
+          <path id="road-light-glow" class="road-light-glow" d=""></path>
+          <path id="road-light-core" class="road-light-core" d=""></path>
+          <path id="road-light-spark" class="road-light-spark" d=""></path>
+        </svg>
+
+        <!-- Dynamic 25 Winding Road Nodes (Level 1 to 25) -->
+        <div id="road-nodes-layer" class="road-nodes-layer">
+          <!-- Populated dynamically by js/game.js -->
+        </div>
+      </div>
+
+      <!-- Quick 1-Tap Play Floating Action Bar (Golden Yellow Fill) -->
+      <div class="levels-floating-bar">
+        <button id="btn-floating-play-level" class="btn-floating-play-gold">
+          <span>PLAY LEVEL 1</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         SCREEN 2: Active Gameplay Screen
+         ========================================== -->
+    <section id="screen-game" class="screen">
+      <!-- Top Bar: Inset Coin Capsule with Glossy (+) Badge -->
+      <header class="game-top-bar">
+        <!-- Top Left: Inset Coin Capsule with Glossy (+) Badge -->
+        <div id="btn-game-coins-pill" class="coins-pill-inset coins-pill-interactive" title="Tap to get +50 Free Coins" role="button" tabindex="0">
+          <div class="coin-3d-icon">
+            <svg viewBox="0 0 38 38" class="coin-svg-3d">
+              <g filter="url(#coin3d-warm-shadow)">
+                <circle cx="19" cy="19" r="17" fill="url(#coin3d-outer-bevel)"/>
+                <circle cx="19" cy="19" r="16.2" fill="none" stroke="#fef08a" stroke-width="0.7" opacity="0.75"/>
+                <circle cx="19" cy="19" r="13.4" fill="#6b3410"/>
+                <circle cx="19" cy="19" r="12.5" fill="url(#coin3d-well-radial)" stroke="#78350f" stroke-width="0.5"/>
+                <circle cx="19" cy="19" r="10.8" fill="none" stroke="#fde047" stroke-width="0.65" stroke-dasharray="1.2 2.2" opacity="0.62"/>
+                <circle cx="19" cy="19" r="16.5" fill="url(#coin3d-brushed-sheen)"/>
+                <polygon points="19,10.7 21.3,16.1 27.1,16.6 22.6,20.4 24.0,26.1 19,23.0 14.0,26.1 15.4,20.4 10.9,16.6 16.7,16.1" fill="#5c2808" transform="translate(0, 1.05)" opacity="0.85"/>
+                <polygon points="19,10.7 21.3,16.1 27.1,16.6 22.6,20.4 24.0,26.1 19,23.0 14.0,26.1 15.4,20.4 10.9,16.6 16.7,16.1" fill="url(#coin3d-star-top)" stroke="#92400e" stroke-width="0.55" stroke-linejoin="round"/>
+              </g>
+            </svg>
+          </div>
+          <span id="game-coins-text" class="coin-amount-bold">1,800</span>
+          <div class="coin-plus-badge" title="Watch Ad for +50 Free Coins">
+            <svg viewBox="0 0 16 16" class="coin-plus-svg" aria-hidden="true">
+              <path d="M8 3.2V12.8M3.2 8H12.8" stroke="#064e3b" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M8 3.2V12.8M3.2 8H12.8" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Center: Level Indicator -->
+        <div id="game-sub-level-text" class="game-sub-pill-level">
+          <span class="dot"></span> Level 1
+        </div>
+
+        <!-- Top Right: Frosted Dark-Navy Glass Settings Button with Sharp Metallic 3D Cogwheel -->
+        <button id="btn-game-settings" class="btn-settings-metallic" title="Game Settings" aria-label="Game Settings">
+          <svg viewBox="0 0 44 44" class="gear-3d-svg">
+            <circle cx="22" cy="22" r="20" fill="none" stroke="url(#gear3d-bezel-rim)" stroke-width="1.6" opacity="0.9"/>
+            <g filter="url(#gear3d-shadow)">
+              <path d="M 19.6 12.1 L 19.9 7.4 L 24.1 7.4 L 24.4 12.1 L 27.3 13.3 L 30.8 10.0 L 33.9 13.1 L 30.6 16.6 L 31.8 19.5 L 36.6 19.8 L 36.6 24.2 L 31.8 24.5 L 30.6 27.4 L 33.9 30.9 L 30.8 34.0 L 27.3 30.7 L 24.4 31.9 L 24.1 36.6 L 19.9 36.6 L 19.6 31.9 L 16.7 30.7 L 13.2 34.0 L 10.1 30.9 L 13.4 27.4 L 12.2 24.5 L 7.4 24.2 L 7.4 19.8 L 12.2 19.5 L 13.4 16.6 L 10.1 13.1 L 13.2 10.0 L 16.7 13.3 Z" fill="url(#gear3d-metal-face)" stroke="#475569" stroke-width="0.7" stroke-linejoin="round"/>
+              <circle cx="22" cy="22" r="9.4" fill="none" stroke="#ffffff" stroke-width="0.9" opacity="0.78"/>
+              <circle cx="22" cy="22" r="5.2" fill="url(#gear3d-axle)" stroke="#94a3b8" stroke-width="1.2"/>
+              <circle cx="22" cy="22" r="2.1" fill="#fde047" opacity="0.88"/>
+            </g>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Center Game Arena -->
+      <main class="game-arena">
+        <div id="bottles-grid" class="bottles-grid">
+          <!-- Glass flasks rendered dynamically by js/game.js (Max 5 per row) -->
+        </div>
+
+        <!-- Unified High-DPI Hydrodynamic Pour Stream & Crown Splash Canvas -->
+        <canvas id="pour-fx-canvas" class="pour-fx-canvas"></canvas>
+
+        <!-- Realistic Curved Liquid Waterfall SVG (Fallback / Legacy Container) -->
+        <svg id="pour-waterfall-svg" class="pour-waterfall-svg">
+          <defs>
+            <filter id="waterfall-liquid-glow" x="-30%" y="-30%" width="160%" height="160%">
+              <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="currentColor" flood-opacity="0.9"/>
+            </filter>
+          </defs>
+          <!-- Outer luminous deep liquid jet (Exact Pic 2) -->
+          <path id="waterfall-outer-path" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" filter="url(#waterfall-liquid-glow)"/>
+          <!-- Inner solid fluid column matching Pic 2 (100% smooth, pure liquid color, NO white lines) -->
+          <path id="waterfall-inner-stream" fill="none" stroke="currentColor" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" opacity="1"/>
+        </svg>
+
+        <!-- Continuous liquid pouring beam directly into target mouth -->
+        <div id="vertical-pour-stream"></div>
+
+        <!-- Dynamic Liquid Splash Crown at Destination Surface (Exact Pic 2) -->
+        <div id="pour-stream-splash" class="pour-stream-splash">
+          <div class="splash-ripple"></div>
+          <div class="splash-foam"></div>
+          <div class="splash-drop drop-1"></div>
+          <div class="splash-drop drop-2"></div>
+          <div class="splash-drop drop-3"></div>
+        </div>
+      </main>
+
+      <!-- Bottom Action Bar (3D Tactile Glass Pods matching Image 1 Reference) -->
+      <footer class="game-bottom-bar-3col">
+        <button id="btn-restart" class="game-act-btn-pod" title="Replay Level">
+          <div class="act-3d-icon-wrap">
+            <svg viewBox="0 0 44 44" class="act-icon-svg replay-svg">
+              <defs>
+                <filter id="neon-cyan-glow-pod" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur in="SourceGraphic" stdDeviation="1.5" result="blur1"/>
+                  <feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="blur2"/>
+                  <feMerge>
+                    <feMergeNode in="blur2"/>
+                    <feMergeNode in="blur1"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+              <g filter="url(#neon-cyan-glow-pod)">
+                <!-- Circular Loop: starts bottom-right (~4:30 o'clock) curving clockwise to top-right (~1:30 o'clock) -->
+                <path d="M 29.5 25.5 A 10.5 10.5 0 1 1 27.5 10.5" fill="none" stroke="#00f0ff" stroke-width="3.2" stroke-linecap="round"/>
+                <!-- Sharp Triangular Arrowhead pointing clockwise tangent (Exact Pic 2) -->
+                <polygon points="28.5,6 34,14 24,13" fill="#00f0ff"/>
+                <!-- Specular Core Glint Line -->
+                <path d="M 29 25 A 10.5 10.5 0 1 1 27.5 10.5" fill="none" stroke="#e0f7fa" stroke-width="1.2" stroke-linecap="round" opacity="0.9"/>
+              </g>
+            </svg>
+          </div>
+          <span class="act-label">Replay</span>
+        </button>
+
+        <button id="btn-hint" class="game-act-btn-pod" title="Show Hint">
+          <div class="pod-cost-badge">
+            <span class="coin-dollar-sym">$</span>
+            <span class="cost-num">50</span>
+          </div>
+          <div class="act-3d-icon-wrap">
+            <svg viewBox="0 0 42 42" class="act-icon-svg bulb-svg">
+              <defs>
+                <radialGradient id="bulb-gold-core" cx="45%" cy="38%" r="65%">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="25%" stop-color="#fff59d"/>
+                  <stop offset="55%" stop-color="#ffb300"/>
+                  <stop offset="85%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#d97706"/>
+                </radialGradient>
+                <filter id="bulb-glow-filter" x="-35%" y="-35%" width="170%" height="170%">
+                  <feGaussianBlur stdDeviation="3.5" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+              <!-- Ambient Warm Glow Aura -->
+              <circle cx="21" cy="16" r="14" fill="rgba(255, 200, 0, 0.4)" filter="url(#bulb-glow-filter)"/>
+              <!-- Smooth Glass Bulb Contour -->
+              <path d="M 21 6 C 15 6 11 10.5 11 16 C 11 19.8 13.2 23.2 16.5 25.2 L 16.5 28.5 L 25.5 28.5 L 25.5 25.2 C 28.8 23.2 31 19.8 31 16 C 31 10.5 27 6 21 6 Z" fill="url(#bulb-gold-core)" filter="drop-shadow(0 0 8px rgba(255, 179, 0, 0.95))"/>
+              <!-- Bright White Filament Highlight -->
+              <path d="M 18 16 C 18.5 12.8 23.5 12.8 24 16 L 22.5 21 H 19.5 Z" fill="#ffffff" opacity="0.92"/>
+              <!-- Silver Screw Base Ribs & Contact -->
+              <rect x="17" y="29" width="8" height="2.2" rx="1.1" fill="#cbd5e1"/>
+              <rect x="18" y="32" width="6" height="2" rx="1" fill="#94a3b8"/>
+              <circle cx="21" cy="34.8" r="1.5" fill="#475569"/>
+            </svg>
+          </div>
+          <span class="act-label">Hint</span>
+        </button>
+
+        <button id="btn-extra-tube" class="game-act-btn-pod" title="Add Buffer Flask">
+          <div class="pod-cost-badge">
+            <span class="coin-dollar-sym">$</span>
+            <span class="cost-num">100</span>
+          </div>
+          <div class="act-3d-icon-wrap">
+            <svg viewBox="0 0 42 42" class="act-icon-svg vial-svg">
+              <defs>
+                <filter id="empty-tube-glow" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="1.5" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+              <!-- Flared 3D Glass Toroidal Lip Rim -->
+              <ellipse cx="21" cy="7" rx="9" ry="2.5" fill="rgba(255, 255, 255, 0.22)" stroke="rgba(255, 255, 255, 0.85)" stroke-width="1.6"/>
+              <ellipse cx="21" cy="7" rx="5.5" ry="1.4" fill="rgba(10, 15, 28, 0.6)"/>
+              
+              <!-- Empty Laboratory Glass Cylinder with Rounded Base (Matching Image 1) -->
+              <path d="M 14.5 7 L 14.5 28 C 14.5 32 17.5 35 21 35 C 24.5 35 27.5 32 27.5 28 L 27.5 7" 
+                    fill="rgba(255, 255, 255, 0.05)" 
+                    stroke="rgba(255, 255, 255, 0.65)" 
+                    stroke-width="1.8" 
+                    filter="url(#empty-tube-glow)"/>
+              
+              <!-- Vertical Specular Reflection Streak down Left Wall -->
+              <line x1="16.5" y1="9" x2="16.5" y2="29" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.9"/>
+              <!-- Subtle Right Rim Highlight -->
+              <line x1="25.5" y1="10" x2="25.5" y2="27" stroke="rgba(255, 255, 255, 0.3)" stroke-width="1" stroke-linecap="round"/>
+              <!-- Rounded Base Specular Curve -->
+              <path d="M 16 31 C 18 33 21 33.5 23 33" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" opacity="0.75"/>
+            </svg>
+          </div>
+          <span class="act-label">+ Tube</span>
+        </button>
+      </footer>
+    </section>
+
+    <!-- In-Game Settings Modal (top-level modal layer above game arena) -->
+    <div id="modal-ingame-settings" class="modal-overlay">
+      <div class="modal-card-midnight double-gold-card ingame-modal-card">
+        <div class="settings-header-badge">
+          <svg viewBox="0 0 24 24" class="settings-title-gear-svg" aria-hidden="true">
+            <path d="M10.3 2.5h3.4l.5 2.3a6.9 6.9 0 0 1 1.7.7l2-1.2 2.4 2.4-1.2 2a6.9 6.9 0 0 1 .7 1.7l2.3.5v3.4l-2.3.5a6.9 6.9 0 0 1-.7 1.7l1.2 2-2.4 2.4-2-1.2a6.9 6.9 0 0 1-1.7.7l-.5 2.3h-3.4l-.5-2.3a6.9 6.9 0 0 1-1.7-.7l-2 1.2-2.4-2.4 1.2-2a6.9 6.9 0 0 1-.7-1.7l-2.3-.5v-3.4l2.3-.5a6.9 6.9 0 0 1 .7-1.7l-1.2-2 2.4-2.4 2 1.2a6.9 6.9 0 0 1 1.7-.7l.5-2.3Z" fill="url(#gold-coin-grad)"/>
+            <circle cx="12" cy="12" r="3.2" fill="#0c1424"/>
+          </svg>
+          <h2 class="modal-gold-title">Settings</h2>
+        </div>
+
+        <div class="settings-list-group">
+          <!-- 1. Sound -->
+          <div class="setting-row-box">
+            <div class="setting-label-icon-group">
+              <span class="setting-icon-badge setting-icon-cyan">
+                <svg viewBox="0 0 24 24" class="setting-row-svg" aria-hidden="true">
+                  <path d="M4 9.5v5h4l5 4V5.5l-5 4H4Z" fill="currentColor"/>
+                  <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="setting-text-white">Sound</span>
+            </div>
+            <label class="switch neon-switch">
+              <input type="checkbox" id="switch-ingame-sound" checked />
+              <span class="slider glass-knob-slider"></span>
+            </label>
+          </div>
+
+          <!-- 2. Music -->
+          <div class="setting-row-box">
+            <div class="setting-label-icon-group">
+              <span class="setting-icon-badge setting-icon-gold">
+                <svg viewBox="0 0 24 24" class="setting-row-svg" aria-hidden="true">
+                  <path d="M9 17V6l10-2v11" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="7" cy="17.5" r="2.6" fill="currentColor"/>
+                  <circle cx="17" cy="15.5" r="2.6" fill="currentColor"/>
+                </svg>
+              </span>
+              <span class="setting-text-white">Music</span>
+            </div>
+            <label class="switch neon-switch">
+              <input type="checkbox" id="switch-ingame-music" checked />
+              <span class="slider glass-knob-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Glossy 3D Golden Resume / Back & Close Action Buttons -->
+        <div class="ingame-buttons-stack">
+          <button id="btn-ingame-close" class="btn-gold-gel-close" title="Resume Level">
+            <span>Resume</span>
+          </button>
+          <button id="btn-ingame-leave" class="btn-gold-gel-close btn-gold-gel-secondary" title="Back to Level Map">
+            <span>Back</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         MAIN SETTINGS MODAL (From Roadmap Screen - Exact Image 1 Reference)
+         Order: Player Name -> Sound -> Music -> Terms/Privacy/Support -> Close
+         Double Golden Glow Border, 3D Puffy Title, Neon Cyan Glass Switches
+         ========================================== -->
+    <div id="modal-main-settings" class="modal-overlay">
+      <div class="modal-card-midnight double-gold-card settings-modal-card">
+        <div class="settings-header-badge">
+          <svg viewBox="0 0 24 24" class="settings-title-gear-svg" aria-hidden="true">
+            <path d="M10.3 2.5h3.4l.5 2.3a6.9 6.9 0 0 1 1.7.7l2-1.2 2.4 2.4-1.2 2a6.9 6.9 0 0 1 .7 1.7l2.3.5v3.4l-2.3.5a6.9 6.9 0 0 1-.7 1.7l1.2 2-2.4 2.4-2-1.2a6.9 6.9 0 0 1-1.7.7l-.5 2.3h-3.4l-.5-2.3a6.9 6.9 0 0 1-1.7-.7l-2 1.2-2.4-2.4 1.2-2a6.9 6.9 0 0 1-.7-1.7l-2.3-.5v-3.4l2.3-.5a6.9 6.9 0 0 1 .7-1.7l-1.2-2 2.4-2.4 2 1.2a6.9 6.9 0 0 1 1.7-.7l.5-2.3Z" fill="url(#gold-coin-grad)"/>
+            <circle cx="12" cy="12" r="3.2" fill="#0c1424"/>
+          </svg>
+          <h2 class="modal-gold-title">Settings</h2>
+        </div>
+
+        <div class="settings-list-group">
+          <!-- 1. Player Name: Recessed dark-glass field + edit pencil SVG + golden focus ring -->
+          <div class="setting-row-box player-name-row">
+            <div class="setting-label-icon-group">
+              <span class="setting-icon-badge setting-icon-gold">
+                <svg viewBox="0 0 24 24" class="setting-row-svg" aria-hidden="true">
+                  <circle cx="12" cy="8.5" r="3.8" fill="currentColor"/>
+                  <path d="M5 19.5c0-3.4 3.1-5.5 7-5.5s7 2.1 7 5.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="setting-text-white">Name</span>
+            </div>
+            <div class="player-name-edit-group">
+              <input type="text" id="input-player-name" class="player-name-clean-input" value="FAIZI" maxlength="14" spellcheck="false" />
+              <button type="button" id="btn-focus-player-name" class="btn-name-edit-pencil" title="Edit Name" aria-label="Edit Name">
+                <svg viewBox="0 0 24 24" class="pencil-edit-svg">
+                  <path d="M4 17.25V20h2.75L16.81 9.94l-2.75-2.75L4 17.25Zm15.71-9.04a1 1 0 0 0 0-1.41l-2.51-2.51a1 1 0 0 0-1.41 0l-1.83 1.83 2.75 2.75 1.83-1.83Z" fill="currentColor"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Sound: Crisp Vector Speaker Badge + Glowing Cyan/Gold Pill Switch -->
+          <div class="setting-row-box">
+            <div class="setting-label-icon-group">
+              <span class="setting-icon-badge setting-icon-cyan">
+                <svg viewBox="0 0 24 24" class="setting-row-svg" aria-hidden="true">
+                  <path d="M4 9.5v5h4l5 4V5.5l-5 4H4Z" fill="currentColor"/>
+                  <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="setting-text-white">Sound</span>
+            </div>
+            <label class="switch neon-switch">
+              <input type="checkbox" id="switch-main-sound" checked />
+              <span class="slider glass-knob-slider"></span>
+            </label>
+          </div>
+
+          <!-- 3. Music: Crisp Vector Music Note Badge + Glowing Cyan/Gold Pill Switch -->
+          <div class="setting-row-box">
+            <div class="setting-label-icon-group">
+              <span class="setting-icon-badge setting-icon-gold">
+                <svg viewBox="0 0 24 24" class="setting-row-svg" aria-hidden="true">
+                  <path d="M9 17V6l10-2v11" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="7" cy="17.5" r="2.6" fill="currentColor"/>
+                  <circle cx="17" cy="15.5" r="2.6" fill="currentColor"/>
+                </svg>
+              </span>
+              <span class="setting-text-white">Music</span>
+            </div>
+            <label class="switch neon-switch">
+              <input type="checkbox" id="switch-main-music" checked />
+              <span class="slider glass-knob-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Uniform High-Contrast Glass Pill Links with Vector Icons -->
+        <div class="links-row-group">
+          <button id="btn-terms" class="btn-link-glass">
+            <svg viewBox="0 0 20 20" class="link-btn-svg" aria-hidden="true">
+              <path d="M5 3.5h7l3 3V16a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 4 16V5A1.5 1.5 0 0 1 5.5 3.5ZM7.5 9.5h5M7.5 12.5h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Terms</span>
+          </button>
+          <button id="btn-privacy" class="btn-link-glass">
+            <svg viewBox="0 0 20 20" class="link-btn-svg" aria-hidden="true">
+              <path d="M10 2.5 15.8 5v4.5c0 3.7-2.4 6.5-5.8 7.8-3.4-1.3-5.8-4.1-5.8-7.8V5L10 2.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="m7.7 10 1.6 1.6 3.2-3.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Privacy</span>
+          </button>
+          <button id="btn-support" class="btn-link-glass">
+            <svg viewBox="0 0 20 20" class="link-btn-svg" aria-hidden="true">
+              <rect x="3" y="4.5" width="14" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <path d="m4 6 6 4.5L16 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Support</span>
+          </button>
+        </div>
+
+        <!-- Golden Yellow Gel Pill 'Close' Button -->
+        <button id="btn-close-main-settings" class="btn-gold-gel-close">
+          Close
+        </button>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL: Terms / Privacy / Support Display
+         ========================================== -->
+    <div id="modal-legal" class="modal-overlay">
+      <div class="modal-card-midnight double-gold-card" style="max-width: 360px;">
+        <h2 id="legal-modal-title" class="modal-gold-title">Info</h2>
+        <div id="legal-modal-body" class="modal-sub-muted" style="line-height: 1.5; margin: 16px 0 20px; color: #e2e8f0; text-align: left; font-size: 0.92rem; max-height: 280px; overflow-y: auto;"></div>
+        <button id="btn-close-legal" class="btn-gold-gel-close" style="width: 100%;">
+          Close
+        </button>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL: Level Complete (Golden Victory Modal)
+         Top: 3D Golden Champion Cup + Sunburst Rays
+         Title: CONGRATULATIONS! with Golden Exclamation Mark
+         Subtitle: Level X Completed!
+         Stars & 3D Gold Coin with 2X Watch Ad Option
+         Bottom Row: Replay & Next Level (Single Line, Golden Yellow)
+         ========================================== -->
+    <div id="modal-win" class="modal-overlay">
+      <div class="modal-card-midnight win-modal-card double-gold-card">
+        <!-- Celebration Hero: High-Craft 3D Champion Trophy Flanked by 3D Confetti Poppers -->
+        <div class="win-celebration-hero">
+          <div class="win-badge-halo"></div>
+          <img src="./assets/win-hero-trophy-DTsCDhcg.png" alt="Victory Trophy" class="win-hero-3d-img" />
+        </div>
+
+        <!-- 1. Top Title: CONGRATULATIONS! -->
+        <h1 class="win-congratulations-title">CONGRATULATIONS<span class="gold-exclamation-mark">!</span></h1>
+
+        <!-- 2. Subtitle: Level X Completed! -->
+        <h2 id="win-modal-title" class="win-level-completed-text">Level 1 Completed!</h2>
+
+        <!-- 3. 3 Rounded Beveled 3D Glossy Golden Stars (Matching Attached Pic) -->
+        <div class="win-stars-row">
+          <div class="win-star-item star-side-left">
+            <svg viewBox="0 0 44 44" class="win-star-svg" aria-hidden="true">
+              <path d="M 22 4.5 Q 23.6 4.5 24.4 6.2 L 28.4 14.3 L 37.3 15.6 Q 39.2 15.9 39.7 17.6 Q 40.2 19.3 38.8 20.6 L 32.3 26.9 L 33.9 35.8 Q 34.2 37.7 32.7 38.7 Q 31.2 39.7 29.5 38.8 L 22 34.8 L 14.5 38.8 Q 12.8 39.7 11.3 38.7 Q 9.8 37.7 10.1 35.8 L 11.7 26.9 L 5.2 20.6 Q 3.8 19.3 4.3 17.6 Q 4.8 15.9 6.7 15.6 L 15.6 14.3 L 19.6 6.2 Q 20.4 4.5 22 4.5 Z" fill="url(#vstar-gold-face)" stroke="#92400e" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M 22 6.8 L 22 23.5 L 12.5 26 L 6.8 18.4 L 16.4 16 Z" fill="#fffbeb" opacity="0.45"/>
+              <path d="M 22 23.5 L 22 33.5 M 22 23.5 L 32 18.2 M 22 23.5 L 14.5 35.5 M 22 23.5 L 29.5 35.5 M 22 23.5 L 12 18.2" stroke="#b45309" stroke-width="0.9" opacity="0.45" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="win-star-item star-center-main">
+            <svg viewBox="0 0 44 44" class="win-star-svg" aria-hidden="true">
+              <path d="M 22 4.5 Q 23.6 4.5 24.4 6.2 L 28.4 14.3 L 37.3 15.6 Q 39.2 15.9 39.7 17.6 Q 40.2 19.3 38.8 20.6 L 32.3 26.9 L 33.9 35.8 Q 34.2 37.7 32.7 38.7 Q 31.2 39.7 29.5 38.8 L 22 34.8 L 14.5 38.8 Q 12.8 39.7 11.3 38.7 Q 9.8 37.7 10.1 35.8 L 11.7 26.9 L 5.2 20.6 Q 3.8 19.3 4.3 17.6 Q 4.8 15.9 6.7 15.6 L 15.6 14.3 L 19.6 6.2 Q 20.4 4.5 22 4.5 Z" fill="url(#vstar-gold-face)" stroke="#92400e" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M 22 6.8 L 22 23.5 L 12.5 26 L 6.8 18.4 L 16.4 16 Z" fill="#fffbeb" opacity="0.52"/>
+              <path d="M 22 23.5 L 22 33.5 M 22 23.5 L 32 18.2 M 22 23.5 L 14.5 35.5 M 22 23.5 L 29.5 35.5 M 22 23.5 L 12 18.2" stroke="#b45309" stroke-width="0.95" opacity="0.45" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="win-star-item star-side-right">
+            <svg viewBox="0 0 44 44" class="win-star-svg" aria-hidden="true">
+              <path d="M 22 4.5 Q 23.6 4.5 24.4 6.2 L 28.4 14.3 L 37.3 15.6 Q 39.2 15.9 39.7 17.6 Q 40.2 19.3 38.8 20.6 L 32.3 26.9 L 33.9 35.8 Q 34.2 37.7 32.7 38.7 Q 31.2 39.7 29.5 38.8 L 22 34.8 L 14.5 38.8 Q 12.8 39.7 11.3 38.7 Q 9.8 37.7 10.1 35.8 L 11.7 26.9 L 5.2 20.6 Q 3.8 19.3 4.3 17.6 Q 4.8 15.9 6.7 15.6 L 15.6 14.3 L 19.6 6.2 Q 20.4 4.5 22 4.5 Z" fill="url(#vstar-gold-face)" stroke="#92400e" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M 22 6.8 L 22 23.5 L 12.5 26 L 6.8 18.4 L 16.4 16 Z" fill="#fffbeb" opacity="0.45"/>
+              <path d="M 22 23.5 L 22 33.5 M 22 23.5 L 32 18.2 M 22 23.5 L 14.5 35.5 M 22 23.5 L 29.5 35.5 M 22 23.5 L 12 18.2" stroke="#b45309" stroke-width="0.9" opacity="0.45" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 4. Recessed Metallic Coin Reward Pill -->
+        <div class="win-coins-display coins-pill-inset">
+          <div class="coin-3d-icon">
+            <svg viewBox="0 0 38 38" class="coin-svg-3d">
+              <g filter="url(#coin3d-warm-shadow)">
+                <circle cx="19" cy="19" r="17" fill="url(#coin3d-outer-bevel)"/>
+                <circle cx="19" cy="19" r="16.2" fill="none" stroke="#fef08a" stroke-width="0.7" opacity="0.75"/>
+                <circle cx="19" cy="19" r="13.4" fill="#6b3410"/>
+                <circle cx="19" cy="19" r="12.5" fill="url(#coin3d-well-radial)" stroke="#78350f" stroke-width="0.5"/>
+                <circle cx="19" cy="19" r="10.8" fill="none" stroke="#fde047" stroke-width="0.65" stroke-dasharray="1.2 2.2" opacity="0.62"/>
+                <circle cx="19" cy="19" r="16.5" fill="url(#coin3d-brushed-sheen)"/>
+                <polygon points="19,10.7 21.3,16.1 27.1,16.6 22.6,20.4 24.0,26.1 19,23.0 14.0,26.1 15.4,20.4 10.9,16.6 16.7,16.1" fill="#5c2808" transform="translate(0, 1.05)" opacity="0.85"/>
+                <polygon points="19,10.7 21.3,16.1 27.1,16.6 22.6,20.4 24.0,26.1 19,23.0 14.0,26.1 15.4,20.4 10.9,16.6 16.7,16.1" fill="url(#coin3d-star-top)" stroke="#92400e" stroke-width="0.55" stroke-linejoin="round"/>
+              </g>
+            </svg>
+          </div>
+          <span id="win-reward-text" class="win-reward-amount coin-amount-bold">+25 Coins</span>
+        </div>
+
+        <!-- 5. Watch Ad Button to Double Coins (2X Coins) -->
+        <button id="btn-win-double-ad" class="btn-win-double-ad" title="Double your coins">
+          <div class="ad-btn-icon-wrap">
+            <svg viewBox="0 0 24 24" class="ad-play-svg">
+              <circle cx="12" cy="12" r="11" fill="#22c55e" opacity="0.95"/>
+              <polygon points="9.5,7 17.5,12 9.5,17" fill="#ffffff"/>
+            </svg>
+          </div>
+          <div class="ad-btn-text-wrap">
+            <span class="ad-action-title">Watch Ad — 2X Coins</span>
+            <span class="ad-action-sub">Double Your Level Reward</span>
+          </div>
+          <span class="ad-badge-shine">2X</span>
+        </button>
+
+        <!-- 6. Bottom Action Row: Replay & Next Level -->
+        <div class="win-actions-row">
+          <button id="btn-win-replay" class="btn-win-action-replay" title="Replay this level">
+            <span>Replay</span>
+          </button>
+          <button id="btn-win-next" class="btn-win-action-next" title="Go to next level">
+            <span>Next Level</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL: Deadlock / No Moves Left (Visual Perfection)
+         Double Golden Glow Border, 3D Warning Badge, Gel Pill Buttons
+         ========================================== -->
+    <div id="modal-stuck" class="modal-overlay">
+      <div class="modal-card-midnight double-gold-card stuck-modal-card">
+        <!-- 3D Warning Hero Crest -->
+        <div class="stuck-hero-badge">
+          <div class="stuck-badge-halo"></div>
+          <svg viewBox="0 0 64 64" class="stuck-badge-svg">
+            <defs>
+              <linearGradient id="stuck-cone-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fff59d"/>
+                <stop offset="45%" stop-color="#ffb300"/>
+                <stop offset="100%" stop-color="#e65100"/>
+              </linearGradient>
+              <linearGradient id="stuck-sand-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#67e8f9"/>
+                <stop offset="100%" stop-color="#0284c7"/>
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="28" fill="#131e33" stroke="#ffd54f" stroke-width="2.5"/>
+            <!-- Cute Stylized Hourglass / Flask Icon -->
+            <path d="M 22 18 L 42 18 M 24 18 L 24 23 C 24 27 29 30 32 32 C 29 34 24 37 24 41 L 24 46 M 40 18 L 40 23 C 40 27 35 30 32 32 C 35 34 40 37 40 41 L 40 46 M 22 46 L 42 46" fill="none" stroke="url(#stuck-cone-grad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Top / Bottom Liquid Grains -->
+            <path d="M 26 22 L 38 22 C 37 26 34 28 32 29 C 30 28 27 26 26 22 Z" fill="url(#stuck-sand-grad)"/>
+            <path d="M 28 44 L 36 44 C 36 42 34 38 32 36 C 30 38 28 42 28 44 Z" fill="url(#stuck-sand-grad)"/>
+            <circle cx="32" cy="32.5" r="1.5" fill="#67e8f9"/>
+          </svg>
+        </div>
+
+        <h2 class="stuck-modal-title">No More Moves!</h2>
+        <p class="stuck-modal-sub">You have reached a deadlock. Add a buffer flask or restart to try a fresh strategy.</p>
+
+        <!-- Stacked Action Pill Buttons -->
+        <div class="stuck-buttons-stack">
+          <!-- + Free Bottle 3D Gel Pill Button with sleek glass test-tube bottle icon -->
+          <button id="btn-stuck-add-tube" class="btn-stuck-gold-pill" title="Add extra tube">
+            <span class="stuck-btn-text">+ Free Bottle</span>
+            <div class="stuck-tube-icon-wrap">
+              <svg viewBox="0 0 24 24" class="stuck-flask-svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="stuck-tube-liquid" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#67e8f9"/>
+                    <stop offset="55%" stop-color="#0ea5e9"/>
+                    <stop offset="100%" stop-color="#0369a1"/>
+                  </linearGradient>
+                  <linearGradient id="stuck-tube-glass" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="rgba(255,255,255,0.55)"/>
+                    <stop offset="35%" stop-color="rgba(255,255,255,0.16)"/>
+                    <stop offset="100%" stop-color="rgba(186,230,253,0.42)"/>
+                  </linearGradient>
+                </defs>
+                <!-- Cyan-Blue Liquid inside lower test tube -->
+                <path d="M 8.6 11.8 Q 12 12.8 15.4 11.8 L 15.4 17.6 A 3.4 3.4 0 0 1 8.6 17.6 Z" fill="url(#stuck-tube-liquid)"/>
+                <ellipse cx="12" cy="11.8" rx="3.4" ry="0.95" fill="#bae6fd" opacity="0.92"/>
+                <!-- Cylindrical Test Tube Body with Rounded U-Bottom -->
+                <path d="M 8 5.2 L 8 17.6 A 4 4 0 0 0 16 17.6 L 16 5.2" fill="url(#stuck-tube-glass)" stroke="#1e293b" stroke-width="1.35" stroke-linejoin="round"/>
+                <!-- Flared 3D Glass Rim Lip -->
+                <ellipse cx="12" cy="4.8" rx="5.2" ry="1.6" fill="#e0f2fe" stroke="#1e293b" stroke-width="1.2"/>
+                <ellipse cx="12" cy="4.7" rx="3.3" ry="0.85" fill="#0f172a" opacity="0.55"/>
+                <!-- Glossy Vertical Specular Reflection Streak -->
+                <line x1="9.7" y1="7.4" x2="9.7" y2="17.2" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" opacity="0.9"/>
+              </svg>
+            </div>
+          </button>
+
+          <!-- Restart Level Frosted Dark Glass Pill Button with symmetric golden circular arrow -->
+          <button id="btn-stuck-restart" class="btn-stuck-glass-pill" title="Restart level">
+            <span class="stuck-btn-text">Restart Level</span>
+            <svg viewBox="0 0 24 24" class="stuck-reload-svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="stuck-reload-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fef08a"/>
+                  <stop offset="55%" stop-color="#facc15"/>
+                  <stop offset="100%" stop-color="#f59e0b"/>
+                </linearGradient>
+              </defs>
+              <path d="M 18.7 13.7 A 6.8 6.8 0 1 1 16.5 7.4" fill="none" stroke="url(#stuck-reload-gold)" stroke-width="2.6" stroke-linecap="round"/>
+              <polygon points="18.9,10.2 18.7,5.1 13.8,9.8" fill="url(#stuck-reload-gold)" stroke="url(#stuck-reload-gold)" stroke-width="0.8" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL: Free Coins via Rewarded Ad
+         Triggered by clicking (+) on Coins Capsule
+         ========================================== -->
+    <div id="modal-free-coins" class="modal-overlay">
+      <div class="modal-card-midnight double-gold-card free-coins-modal-card">
+        <!-- Close Button -->
+        <button id="btn-close-free-coins" class="free-coins-close-btn" title="Close">✕</button>
+
+        <!-- 3D Coin Hero Badge -->
+        <div class="free-coins-hero-badge">
+          <div class="free-coins-icon-halo"></div>
+          <svg viewBox="0 0 64 64" class="free-coins-modal-svg">
+            <circle cx="32" cy="32" r="28" fill="#131e33" stroke="#ffd54f" stroke-width="2.5"/>
+            <g transform="translate(13, 13)" filter="url(#coin3d-warm-shadow)">
+              <circle cx="19" cy="19" r="19" fill="url(#coin3d-outer-bevel)"/>
+              <circle cx="19" cy="19" r="15" fill="#6b3410"/>
+              <circle cx="19" cy="19" r="14" fill="url(#coin3d-well-radial)" stroke="#78350f" stroke-width="0.6"/>
+              <circle cx="19" cy="19" r="12" fill="none" stroke="#fde047" stroke-width="0.7" stroke-dasharray="1.4 2.2" opacity="0.62"/>
+              <circle cx="19" cy="19" r="18.5" fill="url(#coin3d-brushed-sheen)"/>
+              <polygon points="19,10 21.5,16 28,16.5 23,20.7 24.5,27 19,23.6 13.5,27 15,20.7 10,16.5 16.5,16" fill="#5c2808" transform="translate(0, 1.15)" opacity="0.85"/>
+              <polygon points="19,10 21.5,16 28,16.5 23,20.7 24.5,27 19,23.6 13.5,27 15,20.7 10,16.5 16.5,16" fill="url(#coin3d-star-top)" stroke="#92400e" stroke-width="0.6" stroke-linejoin="round"/>
+            </g>
+          </svg>
+        </div>
+
+        <h2 class="free-coins-modal-title">Get Free Coins!</h2>
+        <p class="free-coins-modal-sub">Watch a quick video ad to get <strong style="color: #ffd700;">+50 Coins</strong> added directly to your balance!</p>
+
+        <!-- Watch Ad Green Action Button -->
+        <button id="btn-watch-ad-free-coins" class="btn-win-double-ad btn-watch-ad-popup" title="Watch Ad for +50 Coins">
+          <div class="ad-btn-icon-wrap">
+            <svg viewBox="0 0 24 24" class="ad-play-svg">
+              <circle cx="12" cy="12" r="11" fill="#22c55e" opacity="0.95"/>
+              <polygon points="9.5,7 17.5,12 9.5,17" fill="#ffffff"/>
+            </svg>
+          </div>
+          <div class="ad-btn-text-wrap">
+            <span class="ad-action-title">Watch Ad</span>
+            <span class="ad-action-sub">Get +50 Coins</span>
+          </div>
+          <span class="ad-badge-shine">+50</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL: First-Launch Notification Permission Prompt
+         ========================================== -->
+    <div id="modal-notifications-prompt" class="modal-overlay">
+      <div class="modal-card-midnight double-gold-card stuck-modal-card notif-prompt-card">
+        <div class="stuck-hero-badge">
+          <div class="stuck-badge-halo"></div>
+          <svg viewBox="0 0 64 64" class="stuck-badge-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="notif-bell-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="50%" stop-color="#facc15"/>
+                <stop offset="100%" stop-color="#f59e0b"/>
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="28" fill="#131e33" stroke="#ffd54f" stroke-width="2.5"/>
+            <path d="M32 15a2.5 2.5 0 0 1 2.5 2.5v1.35A10.5 10.5 0 0 1 42.5 29v7.2l2.6 3.4a1.2 1.2 0 0 1-.95 1.9H19.85a1.2 1.2 0 0 1-.95-1.9l2.6-3.4V29a10.5 10.5 0 0 1 8-10.15V17.5A2.5 2.5 0 0 1 32 15Z" fill="url(#notif-bell-grad)" stroke="#78350f" stroke-width="1.2" stroke-linejoin="round"/>
+            <path d="M27.5 43.2a4.8 4.8 0 0 0 9 0" fill="#fde047" stroke="#78350f" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <h2 class="stuck-modal-title">Turn On Notifications</h2>
+        <p class="stuck-modal-sub">Get timely streak reminders and level challenges so you never lose your progress.</p>
+
+        <div class="notif-actions-row">
+          <button id="btn-notif-not-now" class="btn-stuck-glass-pill notif-btn-secondary" title="Not Now">
+            <span>Not Now</span>
+          </button>
+          <button id="btn-notif-allow" class="btn-stuck-gold-pill notif-btn-primary" title="Allow notifications">
+            <span>Allow</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts loaded in dependency order -->
+  <script defer src="./assets/app.09334d8db5.js"></script>
+</body>
+</html>

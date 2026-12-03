@@ -1,3 +1,6 @@
+(function (reg) {
+  'use strict';
+
 /**
  * Color Sort Master: 25 Progressive Solvable Levels & Luminous Color Palette
  * Includes dynamic cap colors, glowing beam streams and liquid gradients
@@ -189,8 +192,10 @@ const LIQUID_PALETTE = [
 function getLiquidColorById(id) {
   return LIQUID_PALETTE.find(c => c.id === id) || LIQUID_PALETTE[0];
 }
-window.LIQUID_PALETTE = LIQUID_PALETTE;
-window.getLiquidColorById = getLiquidColorById;
+if (reg) {
+  reg.LIQUID_PALETTE = Object.freeze(LIQUID_PALETTE);
+  reg.getLiquidColorById = getLiquidColorById;
+}
 
 // Curated Progressive Solvable Levels (3 to 10 bottles)
 // Rotating subsets of the 10-color 3D glossy palette across all levels
@@ -3136,4 +3141,5 @@ class LevelManager {
   }
 }
 
-window.levelManager = new LevelManager();
+  if (reg) reg.levelManager = Object.freeze(new LevelManager());
+})(typeof __csmReg !== 'undefined' ? __csmReg : window.__csmReg);

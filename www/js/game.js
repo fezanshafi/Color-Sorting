@@ -1,3 +1,21 @@
+(function (reg) {
+  'use strict';
+
+  const storageManager = reg && reg.storageManager;
+  const soundEngine = reg && reg.soundEngine;
+  const hapticsEngine = reg && reg.hapticsEngine;
+  const levelManager = reg && reg.levelManager;
+  const adManager = reg && reg.adManager;
+  const notificationsManager = reg && reg.notificationsManager;
+  const getLiquidColorById = reg && reg.getLiquidColorById;
+
+  // Sever temporary boot registry from window so DevTools cannot access internal services
+  try {
+    if (typeof window !== 'undefined' && '__csmReg' in window) {
+      delete window.__csmReg;
+    }
+  } catch (_) {}
+
 /**
  * Color Sort Master: Tube Puzzle
  * High-Production Golden Neon Glassmorphism UI
@@ -23,6 +41,9 @@ class ColorSortGameEngine {
     this.baseRewardCoins = 25;
     this.hintUsedWithCoins = false;
     this.extraTubeUsedWithCoins = false;
+    this._levelSessionToken = null;
+    this._winHandledForSession = false;
+    this._lastComingSoonToastAt = 0;
 
     // DOM Elements Cache
     this.screens = {};
@@ -34,6 +55,8 @@ class ColorSortGameEngine {
     this.confettiAnimId = null;
     this.fireworkTimers = [];
     this.screenFlashAlpha = 0;
+    this._fireworkSessionId = 0;
+    this._activeFireworkTimers = 0;
   }
 
   getTubeCapacity(tubeIndex) {
@@ -53,8 +76,8 @@ class ColorSortGameEngine {
     this._initConfetti();
 
     // Start soothing lofi ambient BGM if enabled
-    if (window.storageManager.isBgmEnabled()) {
-      window.soundEngine.startBgm();
+    if (storageManager.isBgmEnabled()) {
+      soundEngine.startBgm();
     }
 
     // Initialize Levels Road Map & Coins underneath splash
@@ -64,6 +87,16 @@ class ColorSortGameEngine {
 
     // Run initial splash loading sequence before revealing level roadmap
     this._runLoadingSplash();
+
+    // Reschedule local inactivity notifications cleanly when app opens / returns to foreground
+    if (notificationsManager) {
+      notificationsManager.rescheduleNotifications();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          notificationsManager.rescheduleNotifications();
+        }
+      });
+    }
   }
 
   _runLoadingSplash() {
@@ -90,6 +123,13 @@ class ColorSortGameEngine {
           splash.classList.add('fade-out');
           setTimeout(() => {
             splash.style.display = 'none';
+            if (notificationsManager) {
+              notificationsManager.shouldShowLaunchPrompt().then((shouldShow) => {
+                if (shouldShow && this.modals.notificationsPrompt) {
+                  this.openModal(this.modals.notificationsPrompt);
+                }
+              });
+            }
           }, 480);
         }, 180);
       }
@@ -125,37 +165,38 @@ class ColorSortGameEngine {
       stuck: document.getElementById('modal-stuck'),
       freeCoins: document.getElementById('modal-free-coins'),
       mainSettings: document.getElementById('modal-main-settings'),
-      legal: document.getElementById('modal-legal')
+      legal: document.getElementById('modal-legal'),
+      notificationsPrompt: document.getElementById('modal-notifications-prompt')
     };
   }
 
   _bindEvents() {
     // Roadmap Screen Header Settings Button
     document.getElementById('btn-open-roadmap-settings')?.addEventListener('click', () => {
-      window.soundEngine.playTap();
-      window.hapticsEngine.tap();
+      soundEngine.playTap();
+      hapticsEngine.tap();
       this.openMainSettingsModal();
     });
 
     // In-Game Top Bar Settings Button (Slide-Down Menu)
     document.getElementById('btn-game-settings')?.addEventListener('click', () => {
-      window.soundEngine.playTap();
-      window.hapticsEngine.tap();
+      soundEngine.playTap();
+      hapticsEngine.tap();
       this.toggleInGameSettings();
     });
 
     // In-Game Settings: Close Button
     document.getElementById('btn-ingame-close')?.addEventListener('click', () => {
-      window.soundEngine.playTap();
-      window.hapticsEngine.tap();
+      soundEngine.playTap();
+      hapticsEngine.tap();
       this.closeInGameSettings();
     });
 
     // In-Game Settings: Tap Outside Backdrop to close
     document.getElementById('modal-ingame-settings')?.addEventListener('click', (e) => {
       if (e.target.id === 'modal-ingame-settings') {
-        window.soundEngine.playTap();
-        window.hapticsEngine.tap();
+        soundEngine.playTap();
+        hapticsEngine.tap();
         this.closeInGameSettings();
       }
     });
@@ -163,31 +204,31 @@ class ColorSortGameEngine {
     // Main Settings: Tap Outside Backdrop to close
     document.getElementById('modal-main-settings')?.addEventListener('click', (e) => {
       if (e.target.id === 'modal-main-settings') {
-        window.soundEngine.playTap();
-        window.hapticsEngine.tap();
+        soundEngine.playTap();
+        hapticsEngine.tap();
         this.closeModal(this.modals.mainSettings);
       }
     });
 
     // In-Game Settings: Back to Map Button
     document.getElementById('btn-ingame-leave')?.addEventListener('click', () => {
-      window.soundEngine.playTap();
-      window.hapticsEngine.tap();
+      soundEngine.playTap();
+      hapticsEngine.tap();
       this.closeInGameSettings();
       this.showScreen('LEVELS');
     });
 
     // In-Game Settings: Sound & Music Switches
     document.getElementById('switch-ingame-music')?.addEventListener('change', (e) => {
-      window.storageManager.setBgmEnabled(e.target.checked);
-      window.soundEngine.setBgmEnabled(e.target.checked);
+      storageManager.setBgmEnabled(e.target.checked);
+      soundEngine.setBgmEnabled(e.target.checked);
       this._syncSettingsControls();
     });
 
     document.getElementById('switch-ingame-sound')?.addEventListener('change', (e) => {
-      window.storageManager.setSfxEnabled(e.target.checked);
-      window.soundEngine.setSfxEnabled(e.target.checked);
-      window.soundEngine.playTap();
+      storageManager.setSfxEnabled(e.target.checked);
+      soundEngine.setSfxEnabled(e.target.checked);
+      soundEngine.playTap();
       this._syncSettingsControls();
     });
 
@@ -210,7 +251,7 @@ class ColorSortGameEngine {
         playerNameInput.classList.remove('editing');
         const cleanName = playerNameInput.value.trim() || 'Player 1';
         playerNameInput.value = cleanName;
-        window.storageManager.setPlayerName(cleanName);
+        storageManager.setPlayerName(cleanName);
       });
 
       playerNameInput.addEventListener('keydown', (e) => {
@@ -248,28 +289,28 @@ class ColorSortGameEngine {
     document.getElementById('btn-close-main-settings')?.addEventListener('click', () => {
       this._saveSettingsFromForm();
       this.closeModal(this.modals.mainSettings);
-      window.soundEngine.playTap();
-      window.hapticsEngine.tap();
+      soundEngine.playTap();
+      hapticsEngine.tap();
     });
 
     // Main Settings: Music & Sound Switches
     document.getElementById('switch-main-music')?.addEventListener('change', (e) => {
-      window.storageManager.setBgmEnabled(e.target.checked);
-      window.soundEngine.setBgmEnabled(e.target.checked);
+      storageManager.setBgmEnabled(e.target.checked);
+      soundEngine.setBgmEnabled(e.target.checked);
       this._syncSettingsControls();
     });
 
     document.getElementById('switch-main-sound')?.addEventListener('change', (e) => {
-      window.storageManager.setSfxEnabled(e.target.checked);
-      window.soundEngine.setSfxEnabled(e.target.checked);
-      window.soundEngine.playTap();
+      storageManager.setSfxEnabled(e.target.checked);
+      soundEngine.setSfxEnabled(e.target.checked);
+      soundEngine.playTap();
       this._syncSettingsControls();
     });
 
     // Legal & Support Buttons (Terms, Privacy, Support)
     document.getElementById('btn-terms')?.addEventListener('click', () => {
-      window.soundEngine.playTap();
-      window.hapticsEngine.tap();
+      soundEngine.playTap();
+      hapticsEngine.tap();
       this.showLegalModal(
         "Terms of Service",
         `<div class="legal-content">
@@ -284,8 +325,8 @@ class ColorSortGameEngine {
     });
 
     document.getElementById('btn-privacy')?.addEventListener('click', () => {
-      window.soundEngine.playTap();
-      window.hapticsEngine.tap();
+      soundEngine.playTap();
+      hapticsEngine.tap();
       this.showLegalModal(
         "Privacy Policy",
         `<div class="legal-content">
@@ -299,8 +340,8 @@ class ColorSortGameEngine {
     });
 
     document.getElementById('btn-support')?.addEventListener('click', () => {
-      window.soundEngine.playTap();
-      window.hapticsEngine.tap();
+      soundEngine.playTap();
+      hapticsEngine.tap();
       // Directly trigger user's default email client with support email
       window.location.href = 'mailto:colorsortmaster.support@gmail.com?subject=Color%20Sort%20Master%20Support';
       // Also display support dialog with active email button
@@ -320,15 +361,15 @@ class ColorSortGameEngine {
     });
 
     document.getElementById('btn-close-legal')?.addEventListener('click', () => {
-      window.soundEngine.playTap();
-      window.hapticsEngine.tap();
+      soundEngine.playTap();
+      hapticsEngine.tap();
       this.closeModal(this.modals.legal);
     });
 
     // Open Free Coins (+50 Coins via Ad) Modal when clicking Coins capsule (+)
     const openFreeCoinsDialog = () => {
-      window.soundEngine.playTap();
-      window.hapticsEngine.tap();
+      soundEngine.playTap();
+      hapticsEngine.tap();
       this.openModal(this.modals.freeCoins);
     };
 
@@ -337,40 +378,40 @@ class ColorSortGameEngine {
 
     // Free Coins Modal: Close Button
     document.getElementById('btn-close-free-coins')?.addEventListener('click', () => {
-      window.soundEngine.playTap();
-      window.hapticsEngine.tap();
+      soundEngine.playTap();
+      hapticsEngine.tap();
       this.closeModal(this.modals.freeCoins);
     });
 
     // Free Coins Modal: Tap Backdrop to Close
     document.getElementById('modal-free-coins')?.addEventListener('click', (e) => {
       if (e.target.id === 'modal-free-coins') {
-        window.soundEngine.playTap();
-        window.hapticsEngine.tap();
+        soundEngine.playTap();
+        hapticsEngine.tap();
         this.closeModal(this.modals.freeCoins);
       }
     });
 
     // Free Coins Modal: Watch Ad Button -> awards +50 coins
     document.getElementById('btn-watch-ad-free-coins')?.addEventListener('click', () => {
-      window.soundEngine.playTap();
-      window.hapticsEngine.tap();
-      if (!window.adManager) return;
-      window.adManager.showRewardedAd(() => {
+      soundEngine.playTap();
+      hapticsEngine.tap();
+      if (!adManager) return;
+      adManager.showRewardedAd(() => {
         this.closeModal(this.modals.freeCoins);
-        window.storageManager.addCoins(50);
+        storageManager.addCoins(50);
         this.updateCoinsDisplay();
-        window.soundEngine.playCoin();
-        window.hapticsEngine.success();
+        soundEngine.playCoin();
+        hapticsEngine.success();
         this.animateCoinPop();
       });
     });
 
     // Floating Play Button on Levels Screen
     document.getElementById('btn-floating-play-level')?.addEventListener('click', () => {
-      window.soundEngine.playTap();
-      window.hapticsEngine.tap();
-      const targetLvl = window.storageManager.getLevel();
+      soundEngine.playTap();
+      hapticsEngine.tap();
+      const targetLvl = storageManager.getLevel();
       this.playLevel(targetLvl);
     });
 
@@ -392,17 +433,17 @@ class ColorSortGameEngine {
     document.getElementById('btn-win-next')?.addEventListener('click', () => {
       this.closeModal(this.modals.win);
       this.stopConfetti();
-      window.soundEngine.playTap();
-      window.hapticsEngine.tap();
-      const nextLvl = window.storageManager.getLevel();
+      soundEngine.playTap();
+      hapticsEngine.tap();
+      const nextLvl = storageManager.getLevel();
       this.playLevel(nextLvl);
     });
 
     document.getElementById('btn-win-replay')?.addEventListener('click', () => {
       this.closeModal(this.modals.win);
       this.stopConfetti();
-      window.soundEngine.playTap();
-      window.hapticsEngine.tap();
+      soundEngine.playTap();
+      hapticsEngine.tap();
       this.restartLevel();
     });
 
@@ -421,6 +462,25 @@ class ColorSortGameEngine {
     document.getElementById('btn-stuck-restart')?.addEventListener('click', () => {
       this.closeModal(this.modals.stuck);
       this.restartLevel();
+    });
+
+    // First-Launch Notification Permission Modal
+    document.getElementById('btn-notif-allow')?.addEventListener('click', async () => {
+      soundEngine.playTap();
+      hapticsEngine.tap();
+      this.closeModal(this.modals.notificationsPrompt);
+      if (notificationsManager) {
+        await notificationsManager.acceptNotificationsFromPrompt();
+      }
+    });
+
+    document.getElementById('btn-notif-not-now')?.addEventListener('click', () => {
+      soundEngine.playTap();
+      hapticsEngine.tap();
+      this.closeModal(this.modals.notificationsPrompt);
+      if (notificationsManager) {
+        notificationsManager.declinePromptForNow();
+      }
     });
   }
 
@@ -444,7 +504,7 @@ class ColorSortGameEngine {
   }
 
   updateCoinsDisplay() {
-    const coins = window.storageManager.getCoins();
+    const coins = storageManager.getCoins();
     const formatted = coins.toLocaleString();
     if (this.hud.coinsHeader) this.hud.coinsHeader.textContent = formatted;
     if (this.hud.coinsGame) this.hud.coinsGame.textContent = formatted;
@@ -468,7 +528,7 @@ class ColorSortGameEngine {
   }
 
   _updatePowerUpButtonsState() {
-    const coins = window.storageManager.getCoins();
+    const coins = storageManager.getCoins();
 
     // 1. Hint Button Cost Badge: 1st use via 50 coins; Subsequent OR < 50 coins => Glowing Green "Free (Ad)"
     if (this.hud.btnHint) {
@@ -528,16 +588,16 @@ class ColorSortGameEngine {
     if (!container) return;
 
     container.innerHTML = '';
-    const maxUnlocked = window.storageManager.getMaxUnlockedLevel();
-    const currentSelected = window.storageManager.getLevel();
+    const maxUnlocked = storageManager.getMaxUnlockedLevel();
+    const currentSelected = storageManager.getLevel();
 
     // Alternating Zig-Zag Pattern: Level 1 Right -> Level 2 Left -> Level 3 Right -> Level 4 Left ...
-    const totalRoadLevels = (window.levelManager && window.levelManager.totalLevels) || 50;
+    const totalRoadLevels = (levelManager && levelManager.totalLevels) || 50;
     for (let lvl = 1; lvl <= totalRoadLevels; lvl++) {
       const posClass = (lvl % 2 === 1) ? 'pos-right' : 'pos-left';
       const isLocked = lvl > maxUnlocked;
       const isCurrent = lvl === currentSelected;
-      const stars = window.storageManager.getStars(lvl);
+      const stars = storageManager.getStars(lvl);
 
       const row = document.createElement('div');
       row.className = `road-step-row ${posClass}`;
@@ -579,8 +639,8 @@ class ColorSortGameEngine {
         }
 
         btn.addEventListener('click', () => {
-          window.soundEngine.playTap();
-          window.hapticsEngine.tap();
+          soundEngine.playTap();
+          hapticsEngine.tap();
           this.playLevel(lvl);
         });
       }
@@ -588,6 +648,41 @@ class ColorSortGameEngine {
       row.appendChild(btn);
       container.appendChild(row);
     }
+
+    // Milestone Node After Level 50: Locked "Coming Soon" Node (No level number, large centered padlock)
+    const comingSoonStep = totalRoadLevels + 1;
+    const csPosClass = (comingSoonStep % 2 === 1) ? 'pos-right' : 'pos-left';
+    const csRow = document.createElement('div');
+    csRow.className = `road-step-row ${csPosClass}`;
+
+    const csBtn = document.createElement('div');
+    csBtn.className = 'level-node-btn locked coming-soon-node';
+    csBtn.dataset.level = String(comingSoonStep);
+    csBtn.setAttribute('aria-label', 'More levels coming soon');
+    csBtn.innerHTML = `
+      <svg viewBox="0 0 24 24" class="coming-soon-lock-svg" aria-hidden="true">
+        <path d="M7.5 10V7.2a4.5 4.5 0 0 1 9 0V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M6.5 10h11A2.5 2.5 0 0 1 20 12.5v6.5A2.5 2.5 0 0 1 17.5 21.5h-11A2.5 2.5 0 0 1 4 19v-6.5A2.5 2.5 0 0 1 6.5 10ZM12 13.6a1.75 1.75 0 0 0-.85 3.28v1.72a.85.85 0 0 0 1.7 0v-1.72A1.75 1.75 0 0 0 12 13.6Z" fill="currentColor"/>
+      </svg>
+    `;
+
+    csBtn.addEventListener('click', () => {
+      if (soundEngine) soundEngine.playError();
+      if (hapticsEngine) hapticsEngine.tap();
+      csBtn.classList.remove('node-shake');
+      void csBtn.offsetWidth;
+      csBtn.classList.add('node-shake');
+      const now = Date.now();
+      if (now - this._lastComingSoonToastAt >= 900) {
+        this._lastComingSoonToastAt = now;
+        if (adManager && typeof adManager.showToast === 'function') {
+          adManager.showToast('More levels coming soon!', 'road-toast-pill');
+        }
+      }
+    });
+
+    csRow.appendChild(csBtn);
+    container.appendChild(csRow);
 
     // Update floating golden button (Pure text, No Arrow)
     const floatingBtn = document.getElementById('btn-floating-play-level');
@@ -667,11 +762,16 @@ class ColorSortGameEngine {
 
   // ================= 2. Gameplay Controller =================
   playLevel(lvlNumber) {
-    const maxLvl = (window.levelManager && window.levelManager.totalLevels) || 50;
-    this.currentLevel = Math.max(1, Math.min(maxLvl, lvlNumber));
-    window.storageManager.setLevel(this.currentLevel);
+    this.stopConfetti();
+    const maxLvl = (levelManager && levelManager.totalLevels) || 50;
+    const requested = Number.isInteger(lvlNumber) ? lvlNumber : storageManager.getLevel();
+    const safeLvl = storageManager.isLevelUnlocked(requested) ? requested : storageManager.getLevel();
+    this.currentLevel = Math.max(1, Math.min(maxLvl, safeLvl));
+    storageManager.setLevel(this.currentLevel);
+    this._levelSessionToken = storageManager.beginLevelSession(this.currentLevel);
+    this._winHandledForSession = false;
 
-    const data = window.levelManager.getLevelData(this.currentLevel);
+    const data = levelManager.getLevelData(this.currentLevel);
     this.tubes = JSON.parse(JSON.stringify(data.tubes));
     this.tubeCapacities = data.capacities ? [...data.capacities] : this.tubes.map(() => 4);
     this.giantIndices = data.giantIndices ? [...data.giantIndices] : [];
@@ -685,6 +785,10 @@ class ColorSortGameEngine {
     this.extraTubeUsedWithCoins = false;
 
     this.showScreen('GAME');
+    requestAnimationFrame(() => this._resizeCanvas());
+    if (notificationsManager) {
+      notificationsManager.rescheduleNotifications();
+    }
 
     if (this.hud.levelText) {
       this.hud.levelText.innerHTML = `<span class="dot"></span> Level ${this.currentLevel}`;
@@ -696,8 +800,8 @@ class ColorSortGameEngine {
   }
 
   restartLevel() {
-    window.soundEngine.playTap();
-    window.hapticsEngine.tap();
+    soundEngine.playTap();
+    hapticsEngine.tap();
     this.playLevel(this.currentLevel);
   }
 
@@ -866,7 +970,7 @@ class ColorSortGameEngine {
     // 1. When completed: Metallic Golden Collar + Color-Matching Cork Plug Assembly (Matching Logo & Image 1)
     if (isCompleted) {
       const colorId = colors[0];
-      const colorData = window.getLiquidColorById(colorId);
+      const colorData = getLiquidColorById(colorId);
       
       const capAssembly = document.createElement('div');
       capAssembly.className = 'tube-cap-assembly';
@@ -907,7 +1011,7 @@ class ColorSortGameEngine {
 
     colors.forEach((colorId, i) => {
       const layer = document.createElement('div');
-      const colorData = window.getLiquidColorById(colorId);
+      const colorData = getLiquidColorById(colorId);
       layer.className = 'liquid-layer';
       layer.style.background = colorData.gradient;
       layer.style.height = `${layerPct}%`;
@@ -937,19 +1041,19 @@ class ColorSortGameEngine {
       const tube = this.tubes[index];
       if (tube.length === 0) {
         this.shakeBottle(index);
-        window.soundEngine.playError();
-        window.hapticsEngine.error();
+        soundEngine.playError();
+        hapticsEngine.error();
         return;
       }
       if (this.isTubeComplete(tube)) {
-        window.soundEngine.playTap();
+        soundEngine.playTap();
         return;
       }
 
       // Lifts upwards by 30px with active golden-cyan glow
       this.selectedTubeIndex = index;
-      window.soundEngine.playLift();
-      window.hapticsEngine.tap();
+      soundEngine.playLift();
+      hapticsEngine.tap();
       this._renderBottles();
       return;
     }
@@ -957,8 +1061,8 @@ class ColorSortGameEngine {
     // 2. Click selected bottle again -> Deselect and drop back
     if (this.selectedTubeIndex === index) {
       this.selectedTubeIndex = null;
-      window.soundEngine.playDrop();
-      window.hapticsEngine.tap();
+      soundEngine.playDrop();
+      hapticsEngine.tap();
       this._renderBottles();
       return;
     }
@@ -972,13 +1076,13 @@ class ColorSortGameEngine {
       await this.executePour(sourceIdx, destIdx);
     } else {
       this.shakeBottle(destIdx);
-      window.soundEngine.playError();
-      window.hapticsEngine.error();
+      soundEngine.playError();
+      hapticsEngine.error();
 
       const destTube = this.tubes[destIdx];
       if (destTube.length > 0 && !this.isTubeComplete(destTube, destIdx)) {
         this.selectedTubeIndex = destIdx;
-        window.soundEngine.playLift();
+        soundEngine.playLift();
       } else {
         this.selectedTubeIndex = null;
       }
@@ -1006,7 +1110,7 @@ class ColorSortGameEngine {
     const source = this.tubes[sourceIdx];
     const dest = this.tubes[destIdx];
     const colorId = source[source.length - 1];
-    const colorData = window.getLiquidColorById(colorId);
+    const colorData = getLiquidColorById(colorId);
 
     // Consecutive top matching color units
     let sourceCount = 0;
@@ -1150,7 +1254,7 @@ class ColorSortGameEngine {
 
     // 1. Draw submerged non-pouring bottom layers (0 .. baseCount - 1) anchored at the bottom of the tube
     for (let i = 0; i < baseCount; i++) {
-      const col = window.getLiquidColorById(sourceColors[i]);
+      const col = getLiquidColorById(sourceColors[i]);
       const yTopMid = H - (i + 1) * unitH;
       const yBotMid = H - i * unitH + 1;
 
@@ -1322,7 +1426,7 @@ class ColorSortGameEngine {
       ctx.restore();
     } else if (baseCount > 0 && tiltFactor > 0.02) {
       // Returning upright with only base layers left: glowing meniscus on top remaining layer
-      const topRemCol = window.getLiquidColorById(sourceColors[baseCount - 1]);
+      const topRemCol = getLiquidColorById(sourceColors[baseCount - 1]);
       ctx.save();
       ctx.strokeStyle = topRemCol ? topRemCol.topColor : 'rgba(255, 255, 255, 0.85)';
       ctx.lineWidth = 3.2;
@@ -1906,8 +2010,8 @@ class ColorSortGameEngine {
     });
 
     const fillRatio = (prevDestCount + transferCount) / destCapacity;
-    window.soundEngine.playPour(fillRatio, 0.5 + transferCount * 0.15);
-    window.hapticsEngine.pour();
+    soundEngine.playPour(fillRatio, 0.5 + transferCount * 0.15);
+    hapticsEngine.pour();
 
     let finalSurfaceY = initialSurfaceY;
     let lastXf = initialXf;
@@ -2145,9 +2249,9 @@ class ColorSortGameEngine {
     const bottleEl = this.hud.bottlesContainer.querySelector(`.glass-milk-bottle[data-index="${bottleIdx}"]`);
     if (!bottleEl) return;
 
-    window.soundEngine.playCorkPop();
-    window.soundEngine.playTubeComplete();
-    window.hapticsEngine.success();
+    soundEngine.playCorkPop();
+    soundEngine.playTubeComplete();
+    hapticsEngine.success();
 
     bottleEl.classList.add('completed');
     bottleEl.classList.add('just-completed');
@@ -2209,16 +2313,22 @@ class ColorSortGameEngine {
 
   // ================= 4. Level Complete Success Modal =================
   async handleLevelComplete() {
+    if (this._winHandledForSession || !this.checkWinCondition()) return;
+    this._winHandledForSession = true;
+
     this.isBusy = true;
-    window.hapticsEngine.success();
+    hapticsEngine.success();
 
     this.hasClaimed2X = false;
     this.baseRewardCoins = 25;
 
     // Add base 25 coins to player account
-    window.storageManager.addCoins(this.baseRewardCoins);
-    window.storageManager.setStars(this.currentLevel, 3);
-    window.storageManager.unlockNextLevel(this.currentLevel);
+    storageManager.addCoins(this.baseRewardCoins);
+    storageManager.setStars(this.currentLevel, 3);
+    storageManager.unlockNextLevel(this.currentLevel, this._levelSessionToken);
+    if (notificationsManager) {
+      notificationsManager.rescheduleNotifications();
+    }
 
     // Update Modal Texts
     const title = document.getElementById('win-modal-title');
@@ -2254,14 +2364,14 @@ class ColorSortGameEngine {
 
     const coinDelay = setTimeout(() => {
       this.updateCoinsDisplay();
-      window.soundEngine.playCoin();
+      soundEngine.playCoin();
       this.animateCoinPop();
     }, 850);
     this.fireworkTimers.push(coinDelay);
 
     // 2. Open the Congratulations card after full-screen patakhy showcase while finale bursts frame the card
     const modalDelay = setTimeout(() => {
-      window.soundEngine.playWin();
+      soundEngine.playWin();
       this.openModal(this.modals.win);
       this.isBusy = false;
     }, 2200);
@@ -2271,8 +2381,8 @@ class ColorSortGameEngine {
   claimDoubleCoinsReward() {
     if (this.hasClaimed2X) return;
 
-    window.soundEngine.playTap();
-    window.hapticsEngine.tap();
+    soundEngine.playTap();
+    hapticsEngine.tap();
 
     const adBtn = document.getElementById('btn-win-double-ad');
     if (adBtn) {
@@ -2293,10 +2403,10 @@ class ColorSortGameEngine {
       this.hasClaimed2X = true;
 
       // Add extra 25 coins (doubling base reward from 25 to 50 total level reward)
-      window.storageManager.addCoins(this.baseRewardCoins);
+      storageManager.addCoins(this.baseRewardCoins);
       this.updateCoinsDisplay();
-      window.soundEngine.playCoin();
-      window.hapticsEngine.success();
+      soundEngine.playCoin();
+      hapticsEngine.success();
       this.animateCoinPop();
 
       const rewardText = document.getElementById('win-reward-text');
@@ -2324,12 +2434,11 @@ class ColorSortGameEngine {
       }
     };
 
-    if (!window.adManager) {
-      onReward();
+    if (!adManager) {
       return;
     }
 
-    window.adManager.showRewardedAd(
+    adManager.showRewardedAd(
       onReward,
       (err) => {
         if (adBtn) {
@@ -2357,8 +2466,8 @@ class ColorSortGameEngine {
   checkDeadlock() {
     const hasLegal = this._findBestLegalMove() !== null;
     if (!hasLegal && !this.checkWinCondition()) {
-      window.soundEngine.playError();
-      window.hapticsEngine.error();
+      soundEngine.playError();
+      hapticsEngine.error();
       setTimeout(() => {
         this.openModal(this.modals.stuck);
       }, 420);
@@ -2398,15 +2507,15 @@ class ColorSortGameEngine {
       return;
     }
 
-    const coins = window.storageManager.getCoins();
+    const coins = storageManager.getCoins();
     const isAdMode = this.hintUsedWithCoins || (coins < 50);
 
     if (!isAdMode) {
       // First use in this level (via 50 Coins)
-      const spent = window.storageManager.spendCoins(50);
+      const spent = storageManager.spendCoins(50);
       if (!spent) {
-        window.soundEngine.playError();
-        window.hapticsEngine.error();
+        soundEngine.playError();
+        hapticsEngine.error();
         return;
       }
       this.hintUsedWithCoins = true;
@@ -2414,19 +2523,18 @@ class ColorSortGameEngine {
       this._executeHint(move);
     } else {
       // Subsequent use OR Insufficient coins: Watch Rewarded Ad
-      if (!window.adManager) {
-        this._executeHint(move);
+      if (!adManager) {
         return;
       }
-      window.adManager.showRewardedAd(() => {
+      adManager.showRewardedAd(() => {
         this._executeHint(move);
       });
     }
   }
 
   _executeHint(move) {
-    window.soundEngine.playTap();
-    window.hapticsEngine.tap();
+    soundEngine.playTap();
+    hapticsEngine.tap();
 
     const sEl = this.hud.bottlesContainer.querySelector(`.glass-milk-bottle[data-index="${move.source}"]`);
     const dEl = this.hud.bottlesContainer.querySelector(`.glass-milk-bottle[data-index="${move.target}"]`);
@@ -2451,15 +2559,15 @@ class ColorSortGameEngine {
       return;
     }
 
-    const coins = window.storageManager.getCoins();
+    const coins = storageManager.getCoins();
     const isAdMode = this.extraTubeUsedWithCoins || (coins < 100);
 
     if (!isAdMode) {
       // First use in this level (via 100 Coins)
-      const spent = window.storageManager.spendCoins(100);
+      const spent = storageManager.spendCoins(100);
       if (!spent) {
-        window.soundEngine.playError();
-        window.hapticsEngine.error();
+        soundEngine.playError();
+        hapticsEngine.error();
         return;
       }
       this.extraTubeUsedWithCoins = true;
@@ -2467,19 +2575,18 @@ class ColorSortGameEngine {
       this._executeAddTube();
     } else {
       // Subsequent use OR Insufficient coins: Watch Rewarded Ad
-      if (!window.adManager) {
-        this._executeAddTube();
+      if (!adManager) {
         return;
       }
-      window.adManager.showRewardedAd(() => {
+      adManager.showRewardedAd(() => {
         this._executeAddTube();
       });
     }
   }
 
   _executeAddTube() {
-    window.soundEngine.playTap();
-    window.hapticsEngine.tap();
+    soundEngine.playTap();
+    hapticsEngine.tap();
 
     this.tubes.push([]);
     if (this.tubeCapacities) {
@@ -2542,19 +2649,19 @@ class ColorSortGameEngine {
     if (nameInput) {
       nameInput.setAttribute('readonly', 'true');
       nameInput.classList.remove('editing');
-      nameInput.value = window.storageManager.getPlayerName();
+      nameInput.value = storageManager.getPlayerName();
     }
     this.openModal(this.modals.mainSettings);
   }
 
   _saveSettingsFromForm() {
     const nameInput = document.getElementById('input-player-name');
-    if (nameInput) window.storageManager.setPlayerName(nameInput.value);
+    if (nameInput) storageManager.setPlayerName(nameInput.value);
   }
 
   _syncSettingsControls() {
-    const isBgm = window.storageManager.isBgmEnabled();
-    const isSfx = window.storageManager.isSfxEnabled();
+    const isBgm = storageManager.isBgmEnabled();
+    const isSfx = storageManager.isSfxEnabled();
 
     // In-game switches
     const inBgm = document.getElementById('switch-ingame-music');
@@ -2598,8 +2705,8 @@ class ColorSortGameEngine {
   _resizeCanvas() {
     if (!this.confettiCanvas) return;
     const container = document.getElementById('app-container');
-    const w = container ? container.clientWidth : window.innerWidth;
-    const h = container ? container.clientHeight : window.innerHeight;
+    const w = Math.max(300, (container ? container.clientWidth : 0) || window.innerWidth || 390);
+    const h = Math.max(400, (container ? container.clientHeight : 0) || window.innerHeight || 844);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.confettiLogicalW = w;
     this.confettiLogicalH = h;
@@ -2607,6 +2714,8 @@ class ColorSortGameEngine {
     this.confettiCanvas.height = Math.round(h * dpr);
     if (this.confettiCtx) {
       this.confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.confettiCtx.globalAlpha = 1;
+      this.confettiCtx.globalCompositeOperation = 'source-over';
     }
   }
 
@@ -2615,8 +2724,16 @@ class ColorSortGameEngine {
     if (!this.confettiCanvas || !this.confettiCtx) return;
     this.stopConfetti();
     this._resizeCanvas();
+    this.confettiCanvas.style.display = 'block';
+    this.confettiCanvas.style.visibility = 'visible';
+    this.confettiCanvas.style.opacity = '1';
     this.confettiParticles = [];
     this.screenFlashAlpha = 0;
+
+    if (soundEngine && typeof soundEngine.init === 'function') {
+      soundEngine.init();
+    }
+    const sessionId = this._fireworkSessionId;
 
     const w = this.confettiLogicalW || this.confettiCanvas.width;
     const h = this.confettiLogicalH || this.confettiCanvas.height;
@@ -2630,8 +2747,8 @@ class ColorSortGameEngine {
 
     const spawnBurst = (ox, oy, paletteKey, intensity = 1.0) => {
       const colorPalette = PALETTES[paletteKey] || PALETTES.gold;
-      if (window.soundEngine && window.soundEngine.playFirecracker) {
-        window.soundEngine.playFirecracker(intensity);
+      if (soundEngine && soundEngine.playFirecracker) {
+        soundEngine.playFirecracker(intensity);
       }
 
       // Subtle screen luminosity flash + burst center flash
@@ -2700,8 +2817,8 @@ class ColorSortGameEngine {
         : w * (0.85 + Math.random() * 0.09);
       const startY = h - 4;
 
-      if (window.soundEngine && window.soundEngine.playFireworkLaunch) {
-        window.soundEngine.playFireworkLaunch(riseDur / 1000);
+      if (soundEngine && soundEngine.playFireworkLaunch) {
+        soundEngine.playFireworkLaunch(riseDur / 1000);
       }
 
       this.confettiParticles.push({
@@ -2762,12 +2879,28 @@ class ColorSortGameEngine {
       { delay: 2240, side: 'right', tx: w * 0.82, ty: h * 0.14, color: 'gold',    power: 1.10, rise: 330 }
     ];
 
-    const ribbonTimer1 = setTimeout(() => spawnConfettiRain(50), 380);
-    const ribbonTimer2 = setTimeout(() => spawnConfettiRain(42), 1480);
+    const ribbonTimer1 = setTimeout(() => {
+      if (this._fireworkSessionId !== sessionId) return;
+      this._activeFireworkTimers = Math.max(0, this._activeFireworkTimers - 1);
+      spawnConfettiRain(50);
+    }, 380);
+    const ribbonTimer2 = setTimeout(() => {
+      if (this._fireworkSessionId !== sessionId) return;
+      this._activeFireworkTimers = Math.max(0, this._activeFireworkTimers - 1);
+      spawnConfettiRain(42);
+    }, 1480);
+    this._activeFireworkTimers += 2;
     this.fireworkTimers.push(ribbonTimer1, ribbonTimer2);
 
     schedule.forEach(s => {
+      if (s.delay <= 0) {
+        launchRocket(s.side, s.tx, s.ty, s.color, s.power, s.rise);
+        return;
+      }
+      this._activeFireworkTimers += 1;
       const tid = setTimeout(() => {
+        if (this._fireworkSessionId !== sessionId) return;
+        this._activeFireworkTimers = Math.max(0, this._activeFireworkTimers - 1);
         launchRocket(s.side, s.tx, s.ty, s.color, s.power, s.rise);
       }, s.delay);
       this.fireworkTimers.push(tid);
@@ -2775,10 +2908,13 @@ class ColorSortGameEngine {
 
     let lastTime = performance.now();
     const animate = (now) => {
-      const dt = Math.min(34, now - lastTime);
+      if (this._fireworkSessionId !== sessionId) return;
+      const dt = Math.max(1, Math.min(34, now - lastTime));
       lastTime = now;
       const stepScale = dt / 16.667;
 
+      this.confettiCtx.globalAlpha = 1;
+      this.confettiCtx.globalCompositeOperation = 'source-over';
       this.confettiCtx.clearRect(0, 0, w, h);
 
       // Subtle sky illumination flash on firework detonation
@@ -2922,7 +3058,11 @@ class ColorSortGameEngine {
         this.confettiCtx.restore();
       }
 
-      const hasPending = this.confettiParticles.length > 0 || this.screenFlashAlpha > 0.005;
+      const hasPending = (
+        this._activeFireworkTimers > 0 ||
+        this.confettiParticles.length > 0 ||
+        this.screenFlashAlpha > 0.005
+      );
       if (hasPending) {
         this.confettiAnimId = requestAnimationFrame(animate);
       } else {
@@ -2940,6 +3080,8 @@ class ColorSortGameEngine {
   }
 
   stopConfetti() {
+    this._fireworkSessionId = (this._fireworkSessionId || 0) + 1;
+    this._activeFireworkTimers = 0;
     if (this.fireworkTimers && this.fireworkTimers.length) {
       this.fireworkTimers.forEach(t => clearTimeout(t));
       this.fireworkTimers = [];
@@ -2951,13 +3093,16 @@ class ColorSortGameEngine {
     this.confettiParticles = [];
     this.screenFlashAlpha = 0;
     if (this.confettiCtx && this.confettiCanvas) {
+      this.confettiCtx.globalAlpha = 1;
+      this.confettiCtx.globalCompositeOperation = 'source-over';
       this.confettiCtx.clearRect(0, 0, this.confettiLogicalW || this.confettiCanvas.width, this.confettiLogicalH || this.confettiCanvas.height);
     }
   }
 }
 
-window.colorSortGameEngine = new ColorSortGameEngine();
+const gameEngine = new ColorSortGameEngine();
 
 window.addEventListener('DOMContentLoaded', () => {
-  window.colorSortGameEngine.init();
+  gameEngine.init();
 });
+})(typeof __csmReg !== 'undefined' ? __csmReg : window.__csmReg);
