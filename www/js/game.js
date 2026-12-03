@@ -1107,7 +1107,7 @@ class ColorSortGameEngine {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     sBody.appendChild(canvas);
 
-    return { canvas, ctx, W, H, dpr };
+    return { canvas, ctx, W, H, dpr, surfPoints: [] };
   }
 
   _drawSourceFluidFrame(fluid, params) {
@@ -1223,7 +1223,8 @@ class ColorSortGameEngine {
       }
 
       const steps = 36;
-      const surfPoints = [];
+      const surfPoints = fluid.surfPoints || (fluid.surfPoints = []);
+      let minSurfY = Infinity;
 
       for (let s = 0; s <= steps; s++) {
         const v = s / steps; // 0 at pouring lip wall -> 1 at trailing edge of pouring liquid
@@ -1244,11 +1245,18 @@ class ColorSortGameEngine {
         const tiltedY = yLip + (targetEndY - yLip) * curveV + meniscusDip + wave;
         const rawY = uprightSurfaceY * (1 - tiltFactor) + tiltedY * tiltFactor;
         const clampedY = Math.min(rawY, baseAtX);
+        if (clampedY < minSurfY) minSurfY = clampedY;
 
-        surfPoints.push({ x, y: clampedY, baseY: baseAtX, v });
+        if (surfPoints[s]) {
+          surfPoints[s].x = x;
+          surfPoints[s].y = clampedY;
+          surfPoints[s].baseY = baseAtX;
+          surfPoints[s].v = v;
+        } else {
+          surfPoints.push({ x, y: clampedY, baseY: baseAtX, v });
+        }
       }
 
-      const minSurfY = Math.min(...surfPoints.map(p => p.y));
       const maxBotY = Math.max(baseTopL, baseTopR);
       const pGrad = ctx.createLinearGradient(0, minSurfY, 0, Math.max(minSurfY + 10, maxBotY));
       pGrad.addColorStop(0, pourColorData.topColor);
@@ -1257,10 +1265,10 @@ class ColorSortGameEngine {
 
       ctx.beginPath();
       ctx.moveTo(surfPoints[0].x, surfPoints[0].y);
-      for (let s = 1; s < surfPoints.length; s++) {
+      for (let s = 1; s <= steps; s++) {
         ctx.lineTo(surfPoints[s].x, surfPoints[s].y);
       }
-      for (let s = surfPoints.length - 1; s >= 0; s--) {
+      for (let s = steps; s >= 0; s--) {
         ctx.lineTo(surfPoints[s].x, surfPoints[s].baseY);
       }
       ctx.closePath();
@@ -1283,28 +1291,31 @@ class ColorSortGameEngine {
         }
       }
 
-      // Luminous 3D surface meniscus highlight along the active horizontal surface
+      // Luminous 3D surface meniscus highlight along the active horizontal surface (fast outer glow, 0 shadowBlur)
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      ctx.strokeStyle = pourColorData.topColor;
-      ctx.lineWidth = 3.6;
-      ctx.shadowColor = pourColorData.glow;
-      ctx.shadowBlur = 7;
+      ctx.globalAlpha = 0.34;
+      ctx.strokeStyle = pourColorData.glow;
+      ctx.lineWidth = 6.4;
       ctx.beginPath();
       ctx.moveTo(surfPoints[0].x, surfPoints[0].y + 0.8);
-      for (let i = 1; i < surfPoints.length; i++) {
+      for (let i = 1; i <= steps; i++) {
         ctx.lineTo(surfPoints[i].x, surfPoints[i].y + 0.8);
       }
       ctx.stroke();
 
-      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = pourColorData.topColor;
+      ctx.lineWidth = 3.2;
+      ctx.stroke();
+
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
       ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.moveTo(surfPoints[0].x, surfPoints[0].y + 0.2);
-      for (let i = 1; i < surfPoints.length; i++) {
+      for (let i = 1; i <= steps; i++) {
         ctx.lineTo(surfPoints[i].x, surfPoints[i].y + 0.2);
       }
       ctx.stroke();
@@ -1447,10 +1458,8 @@ class ColorSortGameEngine {
     const nearSeg = this._splitBezier(spoutNear, nearP1, nearP2, targetNear, cutoffT, emergeT);
     const farSeg = this._splitBezier(spoutFar, farP1, farP2, targetFar, cutoffT, emergeT);
 
-    // 1. Draw Tapered 3D Glowing Pour Stream Ribbon + Mouth-Throat Collar Bridge
+    // 1. Draw Tapered 3D Glowing Pour Stream Ribbon + Mouth-Throat Collar Bridge (0 shadowBlur for 60fps mobile)
     ctx.save();
-    ctx.shadowColor = colorData.glow;
-    ctx.shadowBlur = 12;
 
     const minStreamX = Math.min(bodyCorner.x - dir * 7, nearSeg.p0.x, nearSeg.p3.x, farSeg.p0.x, farSeg.p3.x);
     const maxStreamX = Math.max(bodyCorner.x - dir * 7, nearSeg.p0.x, nearSeg.p3.x, farSeg.p0.x, farSeg.p3.x);
@@ -1492,7 +1501,6 @@ class ColorSortGameEngine {
       ctx.fill();
 
       // Meniscus highlight seamlessly linking sBody water surface out onto the rim spout
-      ctx.shadowBlur = 0;
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
       ctx.lineWidth = 1.5;
       ctx.lineCap = 'round';
@@ -1513,12 +1521,20 @@ class ColorSortGameEngine {
     ctx.lineTo(nearSeg.p0.x, nearSeg.p0.y);
     ctx.closePath();
 
+    // Soft fast glow stroke around stream without expensive GPU shadowBlur
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    ctx.strokeStyle = colorData.glow;
+    ctx.lineWidth = 6;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    ctx.restore();
+
     ctx.fillStyle = streamGrad;
     ctx.fill();
 
     // Subtle soft translucent glossy caustic sheen rushing down inside the liquid column
     ctx.clip();
-    ctx.shadowBlur = 0;
     const cP0 = { x: nearSeg.p0.x * 0.42 + farSeg.p0.x * 0.58, y: nearSeg.p0.y * 0.42 + farSeg.p0.y * 0.58 };
     const cP1 = { x: nearSeg.p1.x * 0.42 + farSeg.p1.x * 0.58, y: nearSeg.p1.y * 0.42 + farSeg.p1.y * 0.58 };
     const cP2 = { x: nearSeg.p2.x * 0.42 + farSeg.p2.x * 0.58, y: nearSeg.p2.y * 0.42 + farSeg.p2.y * 0.58 };
@@ -1574,15 +1590,20 @@ class ColorSortGameEngine {
         }
       }
 
-      // b) Luminous 3D elliptical impact meniscus on surface
+      // b) Luminous 3D elliptical impact meniscus on surface (fast layered glow, 0 shadowBlur)
       const pulse = 0.92 + Math.sin(now * 0.024) * 0.1;
+      ctx.save();
+      ctx.globalAlpha = splashAlpha * 0.38;
+      ctx.beginPath();
+      ctx.ellipse(dCenterX, surfaceY, dInnerHalfW * 0.96, 5.4 * pulse, 0, 0, Math.PI * 2);
+      ctx.fillStyle = colorData.glow;
+      ctx.fill();
+      ctx.restore();
+
       ctx.beginPath();
       ctx.ellipse(dCenterX, surfaceY, dInnerHalfW * 0.88, 3.8 * pulse, 0, 0, Math.PI * 2);
       ctx.fillStyle = colorData.topColor;
-      ctx.shadowColor = colorData.glow;
-      ctx.shadowBlur = 9;
       ctx.fill();
-      ctx.shadowBlur = 0;
 
       // c) Soft multi-lobed frothy water splash swell (rounded organic wave, no pointy horns)
       const wScale = dInnerHalfW;
@@ -1649,18 +1670,18 @@ class ColorSortGameEngine {
 
     if (!sEl || !dEl) return;
 
-    // Strip .selected cleanly without visual jump so rest coordinates are pixel-exact
+    // Measure live vertical lift (even if mid-transition or dynamically scaled) then read true rest rect
     let startOffsetY = 0;
-    if (sEl.classList.contains('selected')) {
-      const prevTrans = sEl.style.transition;
-      sEl.style.transition = 'none';
-      sEl.classList.remove('selected');
-      void sEl.offsetWidth;
-      startOffsetY = -28;
-      sEl.style.transform = `translate(0px, ${startOffsetY}px)`;
-      void sEl.offsetWidth;
-      sEl.style.transition = prevTrans;
+    const prevTrans = sEl.style.transition;
+    const computedTf = window.getComputedStyle(sEl).transform;
+    if (computedTf && computedTf !== 'none') {
+      const mat = new DOMMatrix(computedTf);
+      startOffsetY = mat.m42 || 0;
     }
+    sEl.style.transition = 'none';
+    sEl.classList.remove('selected');
+    sEl.style.transform = 'none';
+    void sEl.offsetWidth;
 
     const sRect = sEl.getBoundingClientRect();
     const dRect = dEl.getBoundingClientRect();
@@ -1669,10 +1690,17 @@ class ColorSortGameEngine {
     const arenaEl = document.querySelector('.game-arena');
     const arenaRect = arenaEl ? arenaEl.getBoundingClientRect() : this.hud.bottlesContainer.getBoundingClientRect();
 
-    // True rest pivot position of sEl (sRect might include startOffsetY = -28)
-    const restTop = sRect.top - startOffsetY;
+    // True rest pivot position of sEl (measured at transform: none so 0 offset error ever)
+    const restTop = sRect.top;
     const pivotRestScreenX = sRect.left + sRect.width / 2;
     const pivotRestScreenY = restTop + 8;
+
+    // Restore visual lift immediately before stepTilt starts (zero jump)
+    if (Math.abs(startOffsetY) > 0.1) {
+      sEl.style.transform = `translate3d(0px, ${startOffsetY}px, 0)`;
+      void sEl.offsetWidth;
+    }
+    sEl.style.transition = prevTrans;
 
     const dCenterX = (dRect.left - arenaRect.left) + (dRect.width / 2);
     const dMouthTopY = dRect.top - arenaRect.top;
@@ -1772,7 +1800,7 @@ class ColorSortGameEngine {
         const curX = initialXf.deltaX * ease;
         const curY = startOffsetY * (1 - ease) + initialXf.deltaY * ease;
 
-        sEl.style.transform = `translate(${curX}px, ${curY}px) rotate(${dir * curDeg}deg)`;
+        sEl.style.transform = `translate3d(${curX}px, ${curY}px, 0) rotate(${dir * curDeg}deg)`;
 
         if (fluidCanvasState) {
           self._drawSourceFluidFrame(fluidCanvasState, {
@@ -1801,32 +1829,24 @@ class ColorSortGameEngine {
 
     const sRim = sEl.querySelector('.tube-glass-rim');
     const sRimW = (sRim && sRim.offsetWidth > 0) ? sRim.offsetWidth : (sRect.width + 10);
+    // Pre-compute exact local offsets relative to transformOrigin (50% 8px) ONCE to eliminate per-frame layout thrashing
+    const sBodyLocalTop = (sBody && sBody.offsetTop >= 0) ? (sBody.offsetTop - 8) : -1;
+    const sRimLocalCy = (sRim && sRim.offsetHeight > 0) ? (sRim.offsetTop + sRim.offsetHeight * 0.5 - 8) : -3;
 
-    function getLiveLipArena(thetaRad) {
-      if (!sBody) return { liveLipX: undefined, liveLipY: undefined, liveRimLipX: undefined, liveRimLipY: undefined };
-      const bRect = sBody.getBoundingClientRect();
-      // When rotated in a real browser, axis-aligned bounding width exceeds unrotated sRect.width
-      if (!bRect || bRect.width <= sRect.width + 2) {
-        return { liveLipX: undefined, liveLipY: undefined, liveRimLipX: undefined, liveRimLipY: undefined };
-      }
-      const absR = Math.abs(thetaRad);
-      const origW = sBodyW + 4;
-      const liveLipX = (isPouringRight
-        ? (bRect.right - 2 * Math.cos(absR))
-        : (bRect.left + 2 * Math.cos(absR))) - arenaRect.left;
-      const liveLipY = (bRect.top - arenaRect.top) + (origW - 2) * Math.sin(absR);
+    function getLiveLipArena(thetaRad, pivotX, pivotY) {
+      const cosT = Math.cos(thetaRad);
+      const sinT = Math.sin(thetaRad);
+      // Outer corner of sBody mouth rim in rotated arena space
+      const bLx = dir * (sBodyW * 0.5 - 0.5);
+      const bLy = sBodyLocalTop;
+      const liveLipX = pivotX + bLx * cosT - bLy * sinT;
+      const liveLipY = pivotY + bLx * sinT + bLy * cosT;
 
-      let liveRimLipX;
-      let liveRimLipY;
-      if (sRim) {
-        const rRect = sRim.getBoundingClientRect();
-        const rcx = (rRect.left + rRect.right) / 2 - arenaRect.left;
-        const rcy = (rRect.top + rRect.bottom) / 2 - arenaRect.top;
-        const dx = dir * (sRimW / 2 - 2.0);
-        const dy = -1.2;
-        liveRimLipX = rcx + dx * Math.cos(thetaRad) - dy * Math.sin(thetaRad);
-        liveRimLipY = rcy + dx * Math.sin(thetaRad) + dy * Math.cos(thetaRad);
-      }
+      // Outer edge of flared .tube-glass-rim lip in rotated arena space
+      const rLx = dir * (sRimW * 0.5 - 2.0);
+      const rLy = sRimLocalCy - 1.2;
+      const liveRimLipX = pivotX + rLx * cosT - rLy * sinT;
+      const liveRimLipY = pivotY + rLx * sinT + rLy * cosT;
       return { liveLipX, liveLipY, liveRimLipX, liveRimLipY };
     }
 
@@ -1855,7 +1875,7 @@ class ColorSortGameEngine {
           });
         }
         if (fxState) {
-          const liveLip = getLiveLipArena(initialXf.theta);
+          const liveLip = getLiveLipArena(initialXf.theta, initialXf.pivotArenaX, initialXf.pivotArenaY);
           self._drawArenaPourFrame(fxState, {
             pivotArenaX: initialXf.pivotArenaX,
             pivotArenaY: initialXf.pivotArenaY,
@@ -1936,7 +1956,7 @@ class ColorSortGameEngine {
           lastAngleDeg = currentAngleDeg;
 
           // 1. Dynamically lift bottle steeper while pivoting right at rim lip
-          sEl.style.transform = `translate(${xf.deltaX}px, ${xf.deltaY}px) rotate(${dir * currentAngleDeg}deg)`;
+          sEl.style.transform = `translate3d(${xf.deltaX}px, ${xf.deltaY}px, 0) rotate(${dir * currentAngleDeg}deg)`;
 
           // 2. Render world-horizontal liquid draining inside tilted flask
           const isFinalTail = k === transferCount - 1 && progress > 0.86;
@@ -1962,13 +1982,13 @@ class ColorSortGameEngine {
 
           // 3. Synchronized destination layer filling
           if (dLayer) {
-            dLayer.style.height = `${progress * destPct}%`;
+            dLayer.style.height = `${(progress * destPct).toFixed(2)}%`;
           }
 
           // 4. Tapered stream + crown splash + plunge bubbles on arena canvas
           const currentSurfaceY = startSurfaceY + (endSurfaceY - startSurfaceY) * progress;
           if (fxState) {
-            const liveLip = getLiveLipArena(xf.theta);
+            const liveLip = getLiveLipArena(xf.theta, xf.pivotArenaX, xf.pivotArenaY);
             self._drawArenaPourFrame(fxState, {
               pivotArenaX: xf.pivotArenaX,
               pivotArenaY: xf.pivotArenaY,
@@ -2035,7 +2055,7 @@ class ColorSortGameEngine {
           });
         }
         if (fxState) {
-          const liveLip = getLiveLipArena(lastXf.theta);
+          const liveLip = getLiveLipArena(lastXf.theta, lastXf.pivotArenaX, lastXf.pivotArenaY);
           self._drawArenaPourFrame(fxState, {
             pivotArenaX: lastXf.pivotArenaX,
             pivotArenaY: lastXf.pivotArenaY,
@@ -2083,7 +2103,7 @@ class ColorSortGameEngine {
         const curX = lastXf.deltaX * inv;
         const curY = lastXf.deltaY * inv;
 
-        sEl.style.transform = `translate(${curX}px, ${curY}px) rotate(${curDeg}deg)`;
+        sEl.style.transform = `translate3d(${curX}px, ${curY}px, 0) rotate(${curDeg}deg)`;
 
         if (fluidCanvasState) {
           self._drawSourceFluidFrame(fluidCanvasState, {
@@ -2798,10 +2818,13 @@ class ColorSortGameEngine {
               this.confettiCtx.stroke();
             }
           }
+          this.confettiCtx.globalAlpha = 0.32;
+          this.confettiCtx.fillStyle = p.color;
+          this.confettiCtx.beginPath();
+          this.confettiCtx.arc(p.x, p.y, 6.2, 0, Math.PI * 2);
+          this.confettiCtx.fill();
           this.confettiCtx.globalAlpha = 1;
           this.confettiCtx.fillStyle = '#ffffff';
-          this.confettiCtx.shadowColor = p.color;
-          this.confettiCtx.shadowBlur = 14;
           this.confettiCtx.beginPath();
           this.confettiCtx.arc(p.x, p.y, 2.8, 0, Math.PI * 2);
           this.confettiCtx.fill();
@@ -2863,13 +2886,17 @@ class ColorSortGameEngine {
             }
           }
 
-          // Hot luminous tip
+          // Hot luminous tip (fast radial halo without shadowBlur)
+          const tipR = Math.max(0.9, p.size * 0.65 * Math.min(1, p.life + 0.3));
+          this.confettiCtx.globalAlpha = alpha * 0.28;
+          this.confettiCtx.fillStyle = p.color;
+          this.confettiCtx.beginPath();
+          this.confettiCtx.arc(p.x, p.y, tipR * 2.4, 0, Math.PI * 2);
+          this.confettiCtx.fill();
           this.confettiCtx.globalAlpha = alpha;
           this.confettiCtx.fillStyle = '#ffffff';
-          this.confettiCtx.shadowColor = p.color;
-          this.confettiCtx.shadowBlur = 10;
           this.confettiCtx.beginPath();
-          this.confettiCtx.arc(p.x, p.y, Math.max(0.9, p.size * 0.65 * Math.min(1, p.life + 0.3)), 0, Math.PI * 2);
+          this.confettiCtx.arc(p.x, p.y, tipR, 0, Math.PI * 2);
           this.confettiCtx.fill();
         } else if (p.type === 'ribbon') {
           p.rotation += p.rotSpeed * stepScale;
@@ -2879,13 +2906,15 @@ class ColorSortGameEngine {
           this.confettiCtx.rotate((p.rotation * Math.PI) / 180);
           this.confettiCtx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
         } else {
-          // Slow fading embers with subtle shimmer
+          // Slow fading embers with subtle shimmer (0 shadowBlur)
           p.flicker += 0.55 * stepScale;
           const alpha = Math.max(0, p.life) * (0.4 + 0.6 * Math.abs(Math.sin(p.flicker)));
-          this.confettiCtx.globalAlpha = alpha;
+          this.confettiCtx.globalAlpha = alpha * 0.28;
           this.confettiCtx.fillStyle = p.color;
-          this.confettiCtx.shadowColor = p.color;
-          this.confettiCtx.shadowBlur = 8;
+          this.confettiCtx.beginPath();
+          this.confettiCtx.arc(p.x, p.y, p.size * 2.1, 0, Math.PI * 2);
+          this.confettiCtx.fill();
+          this.confettiCtx.globalAlpha = alpha;
           this.confettiCtx.beginPath();
           this.confettiCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
           this.confettiCtx.fill();

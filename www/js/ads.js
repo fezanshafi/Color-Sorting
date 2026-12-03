@@ -18,6 +18,7 @@ class AdManager {
     this.isLoading = false;
     this.isShowingAd = false;
     this.currentRewardCallback = null;
+    this.currentErrorCallback = null;
     this.rewardEarnedThisSession = false;
     this.simulatorTimer = null;
     this.simulatorCountdown = 3;
@@ -110,12 +111,18 @@ class AdManager {
         this.isShowingAd = false;
         this.isAdLoaded = false;
 
-        if (this.rewardEarnedThisSession && typeof this.currentRewardCallback === 'function') {
-          const cb = this.currentRewardCallback;
-          this.currentRewardCallback = null;
-          this.rewardEarnedThisSession = false;
-          cb();
+        const rewardCb = this.currentRewardCallback;
+        const cancelCb = this.currentErrorCallback;
+        const earned = this.rewardEarnedThisSession;
+        this.currentRewardCallback = null;
+        this.currentErrorCallback = null;
+        this.rewardEarnedThisSession = false;
+
+        if (earned && typeof rewardCb === 'function') {
+          rewardCb();
           this.showToast('Reward granted! Enjoy your coins.');
+        } else if (!earned && typeof cancelCb === 'function') {
+          cancelCb(new Error('Ad dismissed before reward'));
         }
 
         // Automatically preload the next rewarded ad
@@ -162,13 +169,14 @@ class AdManager {
 
     // Web Browser Testing: Use sleek 3-second glassmorphic simulator
     if (!this.isNativePlatform() || !this.getAdMobPlugin()) {
-      this.showBrowserSimulator(onRewardEarned);
+      this.showBrowserSimulator(onRewardEarned, onError);
       return;
     }
 
     const AdMob = this.getAdMobPlugin();
     this.isShowingAd = true;
     this.currentRewardCallback = onRewardEarned;
+    this.currentErrorCallback = onError;
     this.rewardEarnedThisSession = false;
 
     try {
@@ -182,10 +190,11 @@ class AdManager {
       console.error('[AdManager] Failed to show native rewarded ad:', err);
       this.isShowingAd = false;
       this.isAdLoaded = false;
+      this.currentRewardCallback = null;
+      this.currentErrorCallback = null;
       this.showToast('Ad not available right now. Showing test simulation...');
       // Fallback to simulator if native ad fails to show
-      this.showBrowserSimulator(onRewardEarned);
-      if (typeof onError === 'function') onError(err);
+      this.showBrowserSimulator(onRewardEarned, onError);
       this.preloadRewardedAd();
     }
   }
@@ -193,7 +202,7 @@ class AdManager {
   /**
    * Browser Simulator: 3-Second Glassmorphic Countdown Overlay
    */
-  showBrowserSimulator(onRewardEarned) {
+  showBrowserSimulator(onRewardEarned, onCancel) {
     this._ensureSimulatorDOM();
     const overlay = document.getElementById('admob-simulator-overlay');
     if (!overlay) {
@@ -257,6 +266,7 @@ class AdManager {
         this.simulatorTimer = null;
         this.closeBrowserSimulator();
         this.showToast('Ad closed — no reward earned.');
+        if (typeof onCancel === 'function') onCancel(new Error('Ad closed by user'));
       };
     }
   }
